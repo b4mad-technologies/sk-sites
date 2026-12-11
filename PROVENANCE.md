@@ -54,16 +54,18 @@ stay as copied.
 | `@spellkave/author-tools@0.1.3` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
 | `@spellkave/world-manifest@0.1.3` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
 | `@spellkave/world-model@0.1.3` | sk-sdk; website (`./docs-metadata`) |
-| `@spellkave/validate-wasm@3.0.0` | npm, aliased as `spellkave-validate-wasm` |
+| `@spellkave/validate-wasm@3.1.0` | npm, aliased as `spellkave-validate-wasm` |
 
 The sk-sdk packages at 0.1.3 are not on npm. Until they are released,
 `pnpm-workspace.yaml` points them at packed tarballs in the git-ignored
-`.sdk-candidates/` directory (SDK commit `bc03cd9`, CI run `48846885341`).
+`.sdk-candidates/` directory (SDK commit `90093fd`, CI run `48865124523`).
 The overrides also cover author-tools’ unpublished dependency closure.
+Bindings, validate-wasm and authoring-wasm 3.1.0 resolve from npm; exact
+minimum-release-age exceptions allow this early candidate verification.
 
 ## Needed from other repositories
 
-The website's content must be valid for `@spellkave/validate-wasm` 3.0.0, and
+The website's content must be valid for `@spellkave/validate-wasm` 3.1.0, and
 `@spellkave/srd-cc`'s `row-kind-coverage.toml` must classify the row kinds
 `entity_port_definitions` and `pose_component_definitions`.
 
