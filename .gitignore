@@ -10,3 +10,4 @@ coverage/
 .idea/
 *.swp
 .local/
+.sdk-candidates/

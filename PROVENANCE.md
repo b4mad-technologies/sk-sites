@@ -55,6 +55,10 @@ stay as copied.
 | `@spellkave/world-model@0.1.3` | sk-sdk; website (`./docs-metadata`) |
 | `@spellkave/validate-wasm@3.0.0` | npm, aliased as `spellkave-validate-wasm` |
 
+The sk-sdk packages at 0.1.3 are not on npm. Until they are released,
+`pnpm-workspace.yaml` points them at packed tarballs in the git-ignored
+`.sdk-candidates/` directory.
+
 ## Needed from other repositories
 
 The website still imports `@spellkave/srd-cc` and reads content files by
