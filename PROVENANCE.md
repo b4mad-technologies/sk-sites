@@ -61,6 +61,10 @@ The sk-sdk packages at 0.1.3 are not on npm. Until they are released,
 
 ## Needed from other repositories
 
+The website's content must be valid for `@spellkave/validate-wasm` 3.0.0, and
+`@spellkave/srd-cc`'s `row-kind-coverage.toml` must classify the row kinds
+`entity_port_definitions` and `pose_component_definitions`.
+
 The website still imports `@spellkave/srd-cc` and reads content files by
 monorepo path (`REPO_ROOT/packages/...`). Until these are published, the
 website does not typecheck, test or build here. ui-lab and ui-widgets no
