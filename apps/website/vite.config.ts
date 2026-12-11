@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
 
 import { requireLoginOrigin } from "@spellkave/authkit/vite";
@@ -29,6 +30,22 @@ const REAL_DOCS_PROJECTION_TESTS = [
 	"project-authoring-docs",
 	"portable-guidance",
 ].map((name) => `src/compendium/${name}.test.ts`);
+
+// The wasm packages list their `browser` build first, and `svelteTesting()`
+// turns that condition on for jsdom tests. The browser build needs an explicit
+// init; the code that uses it only runs in Node, so tests take the Node build.
+function nodeWasmAliases() {
+	const website = createRequire(import.meta.url);
+	// authoring-wasm is a dependency of world-manifest, not of this app.
+	const worldManifest = createRequire(
+		`${realpathSync(new URL("./node_modules/@spellkave/world-manifest", import.meta.url))}/package.json`,
+	);
+	return [
+		{ find: /^spellkave-validate-wasm$/, replacement: website.resolve("spellkave-validate-wasm") },
+		{ find: /^@spellkave\/validate-wasm$/, replacement: worldManifest.resolve("@spellkave/validate-wasm") },
+		{ find: /^@spellkave\/authoring-wasm$/, replacement: worldManifest.resolve("@spellkave/authoring-wasm") },
+	];
+}
 
 function readDevTokenFromFile(mode: string): string {
 	// loadEnv only pulls VITE_* from .env files; the operator may also export
@@ -82,6 +99,9 @@ export default defineConfig(({ mode }) => {
 					},
 		test: {
 			environment: "jsdom",
+			alias: nodeWasmAliases(),
+			// world-manifest must go through Vite so the aliases apply to it.
+			server: { deps: { inline: ["@spellkave/world-manifest"] } },
 			setupFiles: ["@spellkave/ui/vitest-jsdom-teardown"],
 			// Files that only read the real docs corpus projection share one
 			// projection per run (real-docs-projection.global-setup.ts); a file
