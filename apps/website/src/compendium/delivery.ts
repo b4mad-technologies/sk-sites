@@ -55,9 +55,9 @@ export interface DeliveryReport {
 }
 
 export interface DeliveryKeys {
-	/** `ROW_KIND_NATURAL_KEY` from `@spellkave/world-author`. */
+	/** `ROW_KIND_NATURAL_KEY` from `@spellkave/world-manifest`. */
 	readonly natural: Readonly<Record<string, string>>;
-	/** `ROW_KIND_COMPOSITE_KEY` from `@spellkave/world-author`. */
+	/** `ROW_KIND_COMPOSITE_KEY` from `@spellkave/world-manifest`. */
 	readonly composite: Readonly<Record<string, readonly string[]>>;
 }
 

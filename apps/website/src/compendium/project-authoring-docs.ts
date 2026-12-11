@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import type { DocsMetadata } from "@spellkave/tool-contracts";
+import type { DocsMetadata } from "@spellkave/world-model/docs-metadata";
 import { renderDocsMarkdown } from "./docs-markdown";
 import type {
 	DocsArticle,
@@ -15,7 +15,7 @@ import { buildDocsSearchIndex } from "./project-metadata-docs";
 /**
  * A documentation root that is NOT a bundle manifest (`DocsProjectionRoot` in
  * `project-metadata-docs.ts`): a plain directory of Markdown files, published
- * verbatim. The world-author pattern catalog (sk-jay0.3.5.80) was the first
+ * verbatim. The world-manifest pattern catalog (sk-jay0.3.5.80) was the first
  * root — "never copy, always reference" (the owner ruling that
  * retired the SRD bundle's own copy, `packages/spellkave-srd-cc/fixtures/
  * base/authoring-patterns/`).

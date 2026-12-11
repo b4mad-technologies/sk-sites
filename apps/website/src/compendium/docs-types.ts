@@ -148,7 +148,7 @@ export interface DocsTag {
  */
 export interface DocsArticleSummary {
 	/** Optional portable docs identity; absent on older artifacts. */
-	guidance?: import("@spellkave/tool-contracts").DocsMetadata;
+	guidance?: import("@spellkave/world-model/docs-metadata").DocsMetadata;
 	id: string;
 	title: string;
 	href?: string;

@@ -2,7 +2,7 @@ import {
 	type CatalogueIdentityShape,
 	catalogueIdentities,
 } from "@spellkave/srd-cc/docs/row-kind-coverage";
-import { ROW_KIND_NATURAL_KEY } from "@spellkave/world-author";
+import { ROW_KIND_NATURAL_KEY } from "@spellkave/world-manifest";
 
 export interface CatalogueIdentity {
 	kind: string;

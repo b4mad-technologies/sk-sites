@@ -195,8 +195,8 @@ the runtime resolves the longest page and section href projected into the index.
 
 ## Authoring pattern docs (non-manifest root)
 
-Not every documentation root is a bundle manifest. World-author's pattern
-catalog (`packages/spellkave-world-author/docs/patterns/*.md`) documents how
+Not every documentation root is a bundle manifest. World-manifest's pattern
+catalog (`packages/spellkave-world-manifest/docs/patterns/*.md`) documents how
 to author worlds with the engine — it is not SRD or adventure content, so it
 carries no manifest identity and used to be a byte-for-byte copy baked into
 the SRD bundle (sk-jay0.3.5.80: "never copy, always reference"). It is instead

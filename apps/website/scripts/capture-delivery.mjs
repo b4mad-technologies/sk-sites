@@ -26,7 +26,7 @@ import {
 	loadFlattened,
 	ROW_KIND_COMPOSITE_KEY,
 	ROW_KIND_NATURAL_KEY,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import { measureDelivery } from "../src/compendium/delivery.ts";
 import { projectMetadataDocsIndex } from "../src/compendium/project-metadata-docs.ts";
 import { DOCS_PROJECTION_ROOTS } from "./metadata-docs-registry.mts";

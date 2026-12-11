@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { authoringDocMetadata, getAuthoringDoc } from "@spellkave/world-author/corpus";
+import { authoringDocMetadata, getAuthoringDoc } from "@spellkave/world-manifest/corpus";
 import { expect, it } from "vitest";
 import { resolveCompendiumRoute } from "./parse-path";
 import type { MarkdownDocsRoot } from "./project-authoring-docs";

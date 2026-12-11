@@ -37,7 +37,7 @@ import {
 	ROW_KIND_COMPOSITE_KEY,
 	ROW_KIND_NATURAL_KEY,
 	loadBundleChainDetailed,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import {
 	manifestRowCount,
 	MANIFEST_COVERAGE_PROJECTION_ROOTS,

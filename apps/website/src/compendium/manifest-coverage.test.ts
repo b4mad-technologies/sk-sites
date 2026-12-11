@@ -19,7 +19,7 @@ import {
 	loadBundleChainDetailed,
 	ROW_KIND_COMPOSITE_KEY,
 	ROW_KIND_NATURAL_KEY,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { CompendiumCensus } from "./compendium-census";
 import {

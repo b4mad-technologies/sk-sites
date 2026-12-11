@@ -3,7 +3,7 @@ import {
 	rowCompositeColumns,
 	rowIdentityColumns,
 } from "@spellkave/srd-cc/docs/row-kind-coverage";
-import { ROW_KIND_COMPOSITE_KEY, ROW_KIND_NATURAL_KEY } from "@spellkave/world-author";
+import { ROW_KIND_COMPOSITE_KEY, ROW_KIND_NATURAL_KEY } from "@spellkave/world-manifest";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
 	collectWitnesses,

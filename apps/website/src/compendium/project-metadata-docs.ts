@@ -16,7 +16,7 @@ import {
 	loadFlattened,
 	ROW_KIND_COMPOSITE_KEY,
 	ROW_KIND_NATURAL_KEY,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import { catalogueProvenanceCandidates, catalogueRelations } from "./catalogue-relations";
 import {
 	authoredSourceRows,
@@ -1216,7 +1216,7 @@ function assertSafeIntegers(value: unknown, context: string): void {
  * `undefined` when unregistered. Looked up by namespace alone: a namespace
  * string has exactly one owning bundle, and that owner is often a dependency
  * of the bundle writing the attachment, so matching on the attachment's own
- * `bundle_id` would miss it (packages/spellkave-world-author/docs/
+ * `bundle_id` would miss it (packages/spellkave-world-manifest/docs/
  * metadata-attachments.md, "Namespace Registry"). Read per attachment rather
  * than hand-listing which namespaces are non-public — the reader labels
  * whatever the manifest itself declares (sk-jay0.3.5.76). The public
