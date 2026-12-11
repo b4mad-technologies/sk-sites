@@ -1,5 +1,4 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { createRequire } from "node:module";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { requireLoginOrigin } from "@spellkave/authkit/vite";
@@ -28,24 +27,15 @@ const REAL_DOCS_PROJECTION_TESTS = [
 	"link-rows-both-ends",
 	"project-metadata-docs",
 	"project-authoring-docs",
-	"portable-guidance",
 ].map((name) => `src/compendium/${name}.test.ts`);
 
-// The wasm packages list their `browser` build first, and `svelteTesting()`
-// turns that condition on for jsdom tests. The browser build needs an explicit
-// init; the code that uses it only runs in Node, so tests take the Node build.
-function nodeWasmAliases() {
-	const website = createRequire(import.meta.url);
-	// authoring-wasm is a dependency of world-manifest, not of this app.
-	const worldManifest = createRequire(
-		`${realpathSync(new URL("./node_modules/@spellkave/world-manifest", import.meta.url))}/package.json`,
-	);
-	return [
-		{ find: /^spellkave-validate-wasm$/, replacement: website.resolve("spellkave-validate-wasm") },
-		{ find: /^@spellkave\/validate-wasm$/, replacement: worldManifest.resolve("@spellkave/validate-wasm") },
-		{ find: /^@spellkave\/authoring-wasm$/, replacement: worldManifest.resolve("@spellkave/authoring-wasm") },
-	];
-}
+const PORTABLE_GUIDANCE_TEST = "src/compendium/portable-guidance.test.ts";
+// Component suites have PascalCase filenames; the privacy suite also mounts a component.
+const NODE_COMPENDIUM_TESTS = globSync("src/compendium/[a-z]*.test.ts", { cwd: import.meta.dirname })
+	.filter((file) => !REAL_DOCS_PROJECTION_TESTS.includes(file)
+		&& file !== PORTABLE_GUIDANCE_TEST
+		&& file !== "src/compendium/role-binding-privacy.test.ts");
+const NODE_CONDITIONS = { conditions: ["node"] };
 
 function readDevTokenFromFile(mode: string): string {
 	// loadEnv only pulls VITE_* from .env files; the operator may also export
@@ -79,7 +69,6 @@ export default defineConfig(({ mode }) => {
 		spellkaveThemeBoot(),
 		tailwindcss(),
 		svelte(),
-		svelteTesting(),
 	];
 	if (!vitest) {
 		// Package builds delegate docs preparation and validated asset copying
@@ -99,9 +88,8 @@ export default defineConfig(({ mode }) => {
 					},
 		test: {
 			environment: "jsdom",
-			alias: nodeWasmAliases(),
-			// world-manifest must go through Vite so the aliases apply to it.
-			server: { deps: { inline: ["@spellkave/world-manifest"] } },
+			// Packed SDK tooling executes in Node, including in the mixed privacy suite.
+			server: { deps: { external: ["@spellkave/world-manifest"] } },
 			setupFiles: ["@spellkave/ui/vitest-jsdom-teardown"],
 			// Files that only read the real docs corpus projection share one
 			// projection per run (real-docs-projection.global-setup.ts); a file
@@ -110,16 +98,41 @@ export default defineConfig(({ mode }) => {
 			projects: [
 				{
 					extends: true,
+					plugins: [svelteTesting()],
 					test: {
 						name: "website",
 						include: ["src/**/*.test.ts"],
-						exclude: REAL_DOCS_PROJECTION_TESTS,
+						exclude: [...REAL_DOCS_PROJECTION_TESTS, ...NODE_COMPENDIUM_TESTS, PORTABLE_GUIDANCE_TEST],
 					},
 				},
 				{
 					extends: true,
+					resolve: NODE_CONDITIONS,
+					ssr: { resolve: NODE_CONDITIONS },
+					test: {
+						name: "compendium-node",
+						environment: "node",
+						include: NODE_COMPENDIUM_TESTS,
+					},
+				},
+				{
+					extends: true,
+					resolve: NODE_CONDITIONS,
+					ssr: { resolve: NODE_CONDITIONS },
+					test: {
+						name: "portable-guidance",
+						environment: "node",
+						include: [PORTABLE_GUIDANCE_TEST],
+						globalSetup: ["src/compendium/real-docs-projection.global-setup.ts"],
+					},
+				},
+				{
+					extends: true,
+					resolve: NODE_CONDITIONS,
+					ssr: { resolve: NODE_CONDITIONS },
 					test: {
 						name: "compendium-corpus",
+						environment: "node",
 						include: REAL_DOCS_PROJECTION_TESTS,
 						globalSetup: ["src/compendium/real-docs-projection.global-setup.ts"],
 					},

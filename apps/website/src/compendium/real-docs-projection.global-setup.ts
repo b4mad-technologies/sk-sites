@@ -1,6 +1,7 @@
 /**
  * Projects the real registered docs corpus once per vitest run, for every test
- * file in the `compendium-corpus` project.
+ * file in the `compendium-corpus` project. The `portable-guidance` project
+ * renders only the SDK Markdown roots, without validating content manifests.
  *
  * Those files only read the projection (index.json plus the lazy artifacts
  * beside it); before this setup each one re-ran the same whole-corpus
@@ -25,8 +26,11 @@ export default async function setup(project: TestProject): Promise<() => void> {
 		DOCS_PROJECTION_ROOTS: readonly DocsProjectionRoot[];
 		MARKDOWN_DOCS_ROOTS: readonly MarkdownDocsRoot[];
 	};
-	projectMetadataDocsIndex(registry.DOCS_PROJECTION_ROOTS, join(outputRoot, "index.json"));
-	// Both real-content suites read these same immutable Markdown artifacts.
+	// Portable SDK docs can be checked even while sk-content manifests are invalid.
+	if (project.name !== "portable-guidance") {
+		projectMetadataDocsIndex(registry.DOCS_PROJECTION_ROOTS, join(outputRoot, "index.json"));
+	}
+	// Each project reads its own immutable Markdown artifacts.
 	// Render each registered root once, including the expensive guidance corpus.
 	const markdown = registry.MARKDOWN_DOCS_ROOTS.map((root) =>
 		projectMarkdownDocsPage(root, outputRoot),

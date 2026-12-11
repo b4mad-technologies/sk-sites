@@ -51,13 +51,15 @@ stay as copied.
 | --- | --- |
 | `@spellkave/scenario-kit@0.1.3` | sk-sdk; design-gen behaviour suite |
 | `@spellkave/tool-contracts@0.1.3` | sk-sdk; website |
-| `@spellkave/world-manifest@0.1.3` | sk-sdk; website, including the authoring corpus in its `docs/` |
+| `@spellkave/author-tools@0.1.3` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
+| `@spellkave/world-manifest@0.1.3` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
 | `@spellkave/world-model@0.1.3` | sk-sdk; website (`./docs-metadata`) |
 | `@spellkave/validate-wasm@3.0.0` | npm, aliased as `spellkave-validate-wasm` |
 
 The sk-sdk packages at 0.1.3 are not on npm. Until they are released,
 `pnpm-workspace.yaml` points them at packed tarballs in the git-ignored
-`.sdk-candidates/` directory.
+`.sdk-candidates/` directory (SDK commit `bc03cd9`, CI run `48846885341`).
+The overrides also cover author-tools’ unpublished dependency closure.
 
 ## Needed from other repositories
 
