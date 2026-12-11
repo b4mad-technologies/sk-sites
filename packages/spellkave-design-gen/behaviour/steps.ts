@@ -1,6 +1,6 @@
 // The sentences of behaviour/*.feature, against skgen bundled once by
 // support/setup.ts (plain node, no tsx start per run). A scenario tagged
-// @launcher runs the real `bin/skgen` front door instead, so the bash and tsx
+// @launcher runs the real `bin/skgen.js` front door instead, so the tsx
 // launcher stays covered. Nothing under src/ is imported: skgen is a black
 // box that gets argv and an environment, and answers with stdout, stderr, an
 // exit code and the files it writes.
@@ -15,9 +15,9 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } 
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 
-import { argvOf, cliRunner, type Run, records } from "@spellkave/behaviour/cli";
-import { Given, type NarratedWorld, Then, When } from "@spellkave/behaviour/narrate";
-import { contractSteps } from "@spellkave/behaviour/steps";
+import { argvOf, cliRunner, type Run, records } from "@spellkave/scenario-kit/cli";
+import { Given, type NarratedWorld, Then, When } from "@spellkave/scenario-kit/narrate";
+import { contractSteps } from "@spellkave/scenario-kit/steps";
 import { After, Before } from "quickpickle";
 import { expect } from "vitest";
 
@@ -30,7 +30,7 @@ import {
 
 const PKG = resolve(import.meta.dirname, "..");
 const REPO = resolve(PKG, "../..");
-const LAUNCHER = join(REPO, "bin/skgen");
+const LAUNCHER = join(PKG, "bin/skgen.js");
 const START = join(PKG, "behaviour/.bin/skgen-start.mjs");
 if (!existsSync(START)) {
 	throw new Error(

@@ -8,7 +8,8 @@ import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 
 const PKG = resolve(import.meta.dirname, "../..");
-const REPO = resolve(PKG, "../..");
+// The repository files skgen reads, kept as test data at their original paths.
+const REPO = resolve(PKG, "test/repo-root");
 
 function put(root: string, path: string, content: unknown): void {
 	mkdirSync(dirname(join(root, path)), { recursive: true });

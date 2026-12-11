@@ -1,4 +1,4 @@
-// Vitest globalSetup, after @spellkave/behaviour's built-in one (which clears
+// Vitest globalSetup, after @spellkave/scenario-kit's built-in one (which clears
 // the results): records the run (commit, dirty) with this package and the
 // behaviour tooling as watched paths, then bundles bin/skgen.js once into
 // behaviour/.bin/skgen.mjs, which the scenarios run with plain node instead
@@ -15,7 +15,7 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { bundleCli, startRun } from "@spellkave/behaviour/setup";
+import { bundleCli, startRun } from "@spellkave/scenario-kit/setup";
 
 import docs from "../docs.config.ts";
 

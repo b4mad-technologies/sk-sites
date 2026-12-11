@@ -22,10 +22,10 @@ SKGEN=<sk-sites>/packages/spellkave-design-gen/bin/skgen.js
 <sk-sites>/node_modules/.bin/tsx "$SKGEN" image plan <art-manifest.json> --only class-emblem-barbarian
 ```
 
-The tests read a small copy of monorepo data from `test/repo-root`. The
-behaviour suite (`behaviour/`) and the guide drift test need
-`@spellkave/behaviour` from sk-sdk, which is not on npm yet, so they do not
-run here.
+The tests read a small copy of monorepo data from `test/repo-root`. `pnpm
+test` includes the guide drift test. The behaviour suite (`behaviour/`, built
+on `@spellkave/scenario-kit` from sk-sdk) runs with `pnpm run test:behaviour`;
+`pnpm run guide` then regenerates the two documents under `docs/`.
 
 `skgen prose generate` is the only paid-provider verb (`--provider pi-ai|fake`).
 When no provider credential is available — notably inside an agentic coding
