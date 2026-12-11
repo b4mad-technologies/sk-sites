@@ -33,7 +33,7 @@ pnpm test:pack
 
 The account build reads `VITE_*` settings; CI uses placeholders (see
 [ci.yml](.github/workflows/ci.yml)). The website does not build here yet: it
-needs packages from sk-content and sk-sdk that are not on npm. See
+needs source exports and content from sk-content. See
 [PROVENANCE.md](PROVENANCE.md).
 
 The `wrangler.jsonc` files carry no Cloudflare account. A deploy

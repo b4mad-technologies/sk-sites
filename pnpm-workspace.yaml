@@ -14,14 +14,6 @@ allowBuilds:
   sharp: false
 
 overrides:
-  # Interim: sk-sdk acc4db8, CI run 48892301624, until the release.
-  '@spellkave/agent-observability': file:./.sdk-candidates/acc4db8/spellkave-agent-observability-0.2.0.tgz
-  '@spellkave/author-tools': file:./.sdk-candidates/acc4db8/spellkave-author-tools-0.2.0.tgz
-  '@spellkave/scenario-kit': file:./.sdk-candidates/acc4db8/spellkave-scenario-kit-0.2.0.tgz
-  '@spellkave/tool-contracts': file:./.sdk-candidates/acc4db8/spellkave-tool-contracts-0.2.0.tgz
-  '@spellkave/world-manifest': file:./.sdk-candidates/acc4db8/spellkave-world-manifest-0.2.0.tgz
-  '@spellkave/world-map': file:./.sdk-candidates/acc4db8/spellkave-world-map-0.2.0.tgz
-  '@spellkave/world-model': file:./.sdk-candidates/acc4db8/spellkave-world-model-0.2.0.tgz
   # Security floors carried over from the Spellkave monorepo.
   nanoid: 3.3.18
   source-map-js: 1.2.2
@@ -40,3 +32,10 @@ minimumReleaseAgeExclude:
   - '@spellkave/bindings@3.1.0'
   - '@spellkave/validate-wasm@3.1.0'
   - '@spellkave/authoring-wasm@3.1.0'
+  - '@spellkave/agent-observability@0.2.0'
+  - '@spellkave/author-tools@0.2.0'
+  - '@spellkave/scenario-kit@0.2.0'
+  - '@spellkave/tool-contracts@0.2.0'
+  - '@spellkave/world-manifest@0.2.0'
+  - '@spellkave/world-map@0.2.0'
+  - '@spellkave/world-model@0.2.0'
