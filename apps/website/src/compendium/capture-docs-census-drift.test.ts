@@ -9,7 +9,7 @@ import { useCaptureFixture } from "./capture-docs-census.fixture";
 const fixture = useCaptureFixture();
 
 describe("real read-only census capture", () => {
-	it("refuses a real projected description change without repairing snapshots", () => {
+	it("refuses a real projected description change without repairing snapshots", async () => {
 		const { capture, docsRoots, fixturePath, originalFixture, snapshotRoot, snapshots } = fixture;
 		writeFileSync(
 			fixturePath,
@@ -19,17 +19,17 @@ describe("real read-only census capture", () => {
 			),
 		);
 		const before = snapshots();
-		expect(() => capture({ check: true, snapshotRoot, docsRoots })).toThrow("snapshot drift");
+		await expect(capture({ check: true, snapshotRoot, docsRoots })).rejects.toThrow("snapshot drift");
 		expect(snapshots()).toEqual(before);
 	}, 180_000);
 
-	it("refuses invalid manifest input without publishing either census", () => {
+	it("refuses invalid manifest input without publishing either census", async () => {
 		const { capture, docsRoots, fixturePath, snapshotRoot, snapshots } = fixture;
 		writeFileSync(fixturePath, 'invalid = "unterminated');
 		const before = snapshots();
-		expect(() =>
+		await expect(
 			capture({ check: false, snapshotRoot, docsRoots: [...docsRoots].reverse() }),
-		).toThrow();
+		).rejects.toThrow();
 		expect(snapshots()).toEqual(before);
 	});
 });

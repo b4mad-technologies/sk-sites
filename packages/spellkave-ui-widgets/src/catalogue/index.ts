@@ -38,6 +38,7 @@ export { catalogueOpen } from "./navigate";
 export { default as ObjectStateView, objectStateRowView } from "./ObjectStateView.svelte";
 export { default as OutcomeGraphView, outcomeGraphRowView } from "./OutcomeGraphView.svelte";
 export { default as OutcomeView, outcomeRowView } from "./OutcomeView.svelte";
+export { default as PoseComponentView, poseComponentRowView } from "./PoseComponentView.svelte";
 export {
 	default as PromptDefinitionView,
 	promptDefinitionRowView,

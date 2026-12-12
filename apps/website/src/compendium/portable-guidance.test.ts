@@ -57,7 +57,7 @@ it.each(
 		expect(search).toEqual([]);
 		expect(
 			page.sections[0]?.documents?.some(
-				(doc) => doc.guidance?.document_id === "evidence/auth-56-installed-cli",
+				(doc) => doc.guidance?.document_id === "find-an-authoring-pattern",
 			),
 		).toBe(true);
 	}
@@ -72,7 +72,7 @@ it.each(
 			.filter((block: { kind: string }) => block.kind === "html")
 			.map((block: { html: string }) => block.html)
 			.join("\n");
-		expect(html).toContain("/docs/guidance-references/guides/evidence~auth-56-installed-cli");
+		expect(html).toContain("/docs/authoring/patterns/index");
 		expect(html).toContain("/docs/authoring/patterns/container-with-loot");
 	}
 });

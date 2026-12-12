@@ -2619,17 +2619,20 @@ export function buildTechnicalDocsProjection(
 	return { sources, tables: tableRows };
 }
 
-/** Validate every root first, then atomically replace the deterministic static artifact. */
+/**
+ * Validate every root first, then atomically replace the deterministic static artifact.
+ * Callers coordinating several builders may share one invocation-scoped corpus.
+ */
 export function projectMetadataDocsIndex(
 	roots: readonly DocsProjectionRoot[],
 	outputPath: string,
+	corpus: InspectedDocsCorpus = inspectDocsCorpus(roots),
 ): DocsIndexV1 {
 	// Inspect/parse each root once and hand the same corpus to both builders
 	// below — `buildMetadataDocsIndex` and `buildTechnicalDocsProjection` each
 	// independently call `inspectMetadataDocs` (parses the TOML corpus, renders
 	// every docs article body) and re-parse each root/source's own flattened
 	// manifest; without sharing, one projection run paid for both twice.
-	const corpus = inspectDocsCorpus(roots);
 	const baseIndex = buildMetadataDocsIndex(roots, corpus);
 	const absoluteOutput = resolve(outputPath);
 	const technicalRoot = resolve(dirname(absoluteOutput), "technical");

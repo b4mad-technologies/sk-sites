@@ -49,6 +49,7 @@ import { buildDocsCensus, collectCensusSource } from "../src/compendium/docs-cen
 import { validateProjectedDocsCoverage } from "../src/compendium/docs-coverage-validator.ts";
 import {
 	buildTechnicalDocsProjection,
+	inspectDocsCorpus,
 	projectMetadataDocsIndex,
 } from "../src/compendium/project-metadata-docs.ts";
 import { DOCS_PROJECTION_ROOTS } from "./metadata-docs-registry.mts";
@@ -64,7 +65,10 @@ export function captureDocsCensus({
 } = {}) {
 	const outputRoot = mkdtempSync(join(tmpdir(), "spellkave-docs-census-"));
 	try {
-		const index = projectMetadataDocsIndex(docsRoots, join(outputRoot, "index.json"));
+		// Share validation and Markdown rendering only within this capture. Include
+		// both root sets: tests may project a copied, edited Kavemouth fixture.
+		const corpus = inspectDocsCorpus([...docsRoots, ...MANIFEST_COVERAGE_PROJECTION_ROOTS]);
+		const index = projectMetadataDocsIndex(docsRoots, join(outputRoot, "index.json"), corpus);
 
 		// docs-census.json: the content census over the registered projection.
 		const census = buildDocsCensus(collectCensusSource(index, outputRoot));
@@ -77,7 +81,7 @@ export function captureDocsCensus({
 				resolveDependency: (bundleId) => root.dependencyPaths?.[bundleId],
 			}),
 		);
-		const manifestProjection = buildTechnicalDocsProjection(MANIFEST_COVERAGE_PROJECTION_ROOTS);
+		const manifestProjection = buildTechnicalDocsProjection(MANIFEST_COVERAGE_PROJECTION_ROOTS, undefined, corpus);
 		const rows = projectedRows(manifestProjection.tables);
 		const modifierTargets = rows.filter(
 			(row) => row.table === "modifier_target_definitions" && row.row.bundle_id === "srd",
@@ -89,7 +93,7 @@ export function captureDocsCensus({
 		const coverage = validateProjectedDocsCoverage(
 			index,
 			outputRoot,
-			buildTechnicalDocsProjection(docsRoots),
+			buildTechnicalDocsProjection(docsRoots, undefined, corpus),
 		);
 		if (coverage.diagnostics.length > 0) {
 			throw new Error(

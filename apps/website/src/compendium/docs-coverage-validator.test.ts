@@ -12,6 +12,7 @@ import type { DocsIndexV1 } from "./docs-types";
 import {
 	buildTechnicalDocsProjection,
 	type DocsProjectionRoot,
+	inspectDocsCorpus,
 	projectMetadataDocsIndex,
 } from "./project-metadata-docs";
 
@@ -22,14 +23,26 @@ const DRIFT = "compendium census drift: run `just website-census`";
 describe("generated documentation coverage", () => {
 	let root = "";
 	let index: DocsIndexV1;
-	let roots: readonly DocsProjectionRoot[];
+	let technical: ReturnType<typeof buildTechnicalDocsProjection>;
 	beforeAll(async () => {
 		root = mkdtempSync(join(tmpdir(), "spellkave-docs-coverage-test-"));
 		const registry = (await import(
 			pathToFileURL(resolve(import.meta.dirname, "../../scripts/metadata-docs-registry.mts")).href
 		)) as { DOCS_PROJECTION_ROOTS: readonly DocsProjectionRoot[] };
-		roots = registry.DOCS_PROJECTION_ROOTS;
-		index = projectMetadataDocsIndex(roots, join(root, "index.json"));
+		const roots = registry.DOCS_PROJECTION_ROOTS;
+		// Inspect one root per event-loop turn, then reuse the immutable corpus
+		// across this file's builders. Tests mutate emitted artifacts, not sources.
+		let corpus = inspectDocsCorpus([]);
+		for (const docsRoot of roots) {
+			corpus = {
+				...corpus,
+				inspected: new Map([...corpus.inspected, ...inspectDocsCorpus([docsRoot]).inspected]),
+			};
+			await setImmediate();
+		}
+		index = projectMetadataDocsIndex(roots, join(root, "index.json"), corpus);
+		await setImmediate();
+		technical = buildTechnicalDocsProjection(roots, undefined, corpus);
 	}, 180_000);
 	afterAll(() => {
 		if (root) rmSync(root, { recursive: true, force: true });
@@ -44,7 +57,7 @@ describe("generated documentation coverage", () => {
 		// stopped showing rows they used to show, worth a deliberate look before
 		// regenerating.
 		expect(
-			validateProjectedDocsCoverage(index, root, buildTechnicalDocsProjection(roots)),
+			validateProjectedDocsCoverage(index, root, technical),
 			DRIFT,
 		).toEqual({
 			diagnostics: [],
@@ -97,7 +110,7 @@ describe("generated documentation coverage", () => {
 		)!;
 		holder.tables = holder.tables.filter((table) => table.table === "manifest_metadata");
 		expect(
-			validateProjectedDocsCoverage(broken, root, buildTechnicalDocsProjection(roots)).diagnostics,
+			validateProjectedDocsCoverage(broken, root, technical).diagnostics,
 		).toEqual(
 			expect.arrayContaining([
 				expect.objectContaining({
@@ -108,7 +121,6 @@ describe("generated documentation coverage", () => {
 	}, 180_000);
 
 	it("rejects same-count changed and duplicate-replacement basin occurrences", () => {
-		const technical = buildTechnicalDocsProjection(roots);
 		// Any real basin table will do: the duplicate case below builds its own
 		// second row instead of needing the basin to hold two.
 		const source = index.technical_sources!.find((candidate) =>

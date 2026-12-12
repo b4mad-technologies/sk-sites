@@ -45,6 +45,7 @@ import NicheView, { nicheRowView } from "./NicheView.svelte";
 import ObjectStateView, { objectStateRowView } from "./ObjectStateView.svelte";
 import OutcomeGraphView, { outcomeGraphRowView } from "./OutcomeGraphView.svelte";
 import OutcomeView, { outcomeRowView } from "./OutcomeView.svelte";
+import PoseComponentView, { poseComponentRowView } from "./PoseComponentView.svelte";
 import PromptDefinitionView, { promptDefinitionRowView } from "./PromptDefinitionView.svelte";
 import RollTableView, { rollTableRowView } from "./RollTableView.svelte";
 import SlotView, { slotRowView } from "./SlotView.svelte";
@@ -122,6 +123,7 @@ const REGISTRATIONS: Readonly<Record<string, RowViewRegistration>> = {
 	location_definition: { project: locationRowView, component: LocationView },
 	object_state_definition: { project: objectStateRowView, component: ObjectStateView },
 	outcome_graph: { project: outcomeGraphRowView, component: OutcomeGraphView },
+	pose_component_definition: { project: poseComponentRowView, component: PoseComponentView },
 	prompt_definition: { project: promptDefinitionRowView, component: PromptDefinitionView },
 	substrate_definition: { project: substrateRowView, component: SubstrateView },
 	trace_kind_definition: { project: traceKindRowView, component: TraceKindView },

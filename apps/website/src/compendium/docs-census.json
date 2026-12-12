@@ -1,6 +1,6 @@
 {
-	"total_entry_count": 8158,
-	"digest": "516497db18b607c95b78c8eefa8762282f3672339570877b35b90f13ea3d62c3",
+	"total_entry_count": 8184,
+	"digest": "12a9d084732283ba981c7d97c8367c63202bff528f8dab290be630d34fab487a",
 	"pages": [
 		{
 			"page_id": "kavemouth",
@@ -8,37 +8,37 @@
 				{
 					"id": "adventure-subjects",
 					"entry_count": 2,
-					"digest": "ec39fdc7dc18ff488d5730da25b5a5c2d67eb2f2fd2dafc8cf6a0ef7622bab4b"
+					"digest": "2417442f7f75443369dc13552eeda6528464afb93619531aa34c2338d6750d94"
 				},
 				{
 					"id": "cast",
 					"entry_count": 72,
-					"digest": "0b767c4ce1ddfa572178e7d46b9ca33988fb2a9f242afe59813c7ebae225366c"
+					"digest": "fef002e2722a2c44725a41117f1f561823b2a792ea0df97d28e9a82db82c51a7"
 				},
 				{
 					"id": "encounters",
 					"entry_count": 1,
-					"digest": "7473f13263857f1b09f8287343e70fd35bb12a03d1e45307c27152e3e1df18ea"
+					"digest": "c148dc5fbe7ef67dac8d6f8acb2d9ed9d36199aecaaf5aa6c85a5f7c4e7eb55d"
 				},
 				{
 					"id": "items",
 					"entry_count": 15,
-					"digest": "e9deaa367738621bc147eb7e9c8a90f2899715d183ba7d99d8db488d9e1f44c1"
+					"digest": "73db98ff93b2300686cc773085d9e626a12cf3870c57f25781b1f2e5fc39c13e"
 				},
 				{
 					"id": "mechanics",
 					"entry_count": 364,
-					"digest": "1b4d36c444d88ad9a6f3ffebcd2b9d054b085ad71270966e48069fe7e245f66a"
+					"digest": "f59e1785878a468307581285d1f9e0c58321dbe543272b89c1750a60fb65e0cb"
 				},
 				{
 					"id": "places",
 					"entry_count": 19,
-					"digest": "c59c5b72fe3cc4c4b8c6d1bb6592fe84a0ab591a219af5de8fbc496497b84440"
+					"digest": "0a7fc8ca3c0f41a84e7e7a3fa315abb21c912ec5443ef83e8d4b27b692c0a311"
 				},
 				{
 					"id": "quest-lines",
 					"entry_count": 12,
-					"digest": "6d5938f946fb7d5373349a8fdfbdcc4db0c1bcbe378bc20dedfba87c07eff452"
+					"digest": "e793d7b9ff555f0b3d587b001e14994204d864edfae0955105b388c706eded7c"
 				}
 			]
 		},
@@ -48,7 +48,7 @@
 				{
 					"id": "mechanics",
 					"entry_count": 731,
-					"digest": "f1c56e66055b12fe319cd2e4f778a566a102ead3794089a04c6accbd72fcadac"
+					"digest": "c47ea220ce0a2b90aceb9984ff02f4553869e53df850b6931a404e38e86c367d"
 				}
 			]
 		},
@@ -63,22 +63,22 @@
 				{
 					"id": "character-origins",
 					"entry_count": 50,
-					"digest": "1203ccca4565d338de636da3fce3e2840fa8bca58fcae72c0397405863dbe6a9"
+					"digest": "085eec271f3c1adb8a155f918f5421c2384d4072d660fb753ff2ba67d9047263"
 				},
 				{
 					"id": "classes",
 					"entry_count": 445,
-					"digest": "59d33ee51b30c2872abba51bc5b658bb509a012356775a9fa32800765c3b3ea4"
+					"digest": "d68ccf2b2bc1a7ad5f2caeb03a375ff40152076f6f1444aab759b1ffe218931d"
 				},
 				{
 					"id": "equipment",
 					"entry_count": 424,
-					"digest": "dcecddf98527c5f29caf0cd44e8bbbf937db8f4fd5b6d0451120712ae8415a76"
+					"digest": "604c8d752159c11617e7108a6357fe49b461cac4715e454132bd7e59ad224a49"
 				},
 				{
 					"id": "feats",
 					"entry_count": 18,
-					"digest": "9d52dc2001ba334cd850182045ed480990e334cfa3f530ae31712c2962f1bce6"
+					"digest": "a9270d232137d327fab426528b28e37eb4f41226d86b4465fd94600d69932572"
 				},
 				{
 					"id": "gameplay-toolbox",
@@ -88,17 +88,17 @@
 				{
 					"id": "magic-items",
 					"entry_count": 1072,
-					"digest": "1bc86ffabad6de7be51127172aa39642bf36f016705d1a2359468a1400f9d82c"
+					"digest": "82b4fc5512dc5f9546155ec96895dd61a279aadac5daf7588878f33864c60937"
 				},
 				{
 					"id": "mechanics",
-					"entry_count": 2528,
-					"digest": "51d1a5a2ff8dc5ab43efd3d66dcb1be345db40058056391d8ed57f916d3e3af4"
+					"entry_count": 2554,
+					"digest": "df0751522eefbb15e84b017c745e4373a22a5d228cd70308f19cc055744d9f95"
 				},
 				{
 					"id": "monsters",
 					"entry_count": 605,
-					"digest": "5309b116fcd1409949660d32b356558e71d1d628423c4c33e6c8ceca0533ddf6"
+					"digest": "48526a43dbce4e2c24d183a456c53ca5eb8e10e727a4a1a14140a9b72e6385df"
 				},
 				{
 					"id": "playing-the-game",
@@ -113,7 +113,7 @@
 				{
 					"id": "spells",
 					"entry_count": 689,
-					"digest": "1488d47974580daaf5c28342a941edf236edc648d3fef751467ff65f3217bb70"
+					"digest": "7e08f371f9664a9a8e72320e778c96209c3489623d6f4e2ba8efa6d1042b3128"
 				},
 				{
 					"id": "tags",
