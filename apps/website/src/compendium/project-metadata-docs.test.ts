@@ -998,6 +998,7 @@ target_ref = "other/mira"
 			.map((row) => row.kind);
 		expect(expectedDefinitionKinds).toEqual(
 			expect.arrayContaining([
+				"entity_port_definitions",
 				"entity_definition_initial_state",
 				"entity_definition_initial_capability",
 				"entity_definition_initial_equipment",
@@ -1040,6 +1041,11 @@ bundle_id = "guide"
 [[entity_definition_containment_policy]]
 entity_def_id = "other/full"
 policy_id = "guide/containment"
+bundle_id = "guide"
+[[entity_port_definitions]]
+entity_def_id = "other/full"
+slot_id = "guide/input"
+direction = "in"
 bundle_id = "guide"
 [[entity_definition_initial_state]]
 entity_def_id = "other/full"
