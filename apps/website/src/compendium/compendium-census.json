@@ -1,7 +1,7 @@
 {
 	"manifest_rows": {
-		"srd": 32666,
-		"kavemouth": 37186
+		"srd": 32695,
+		"kavemouth": 37215
 	},
 	"modifier_target_definitions": {
 		"srd_total": 54,
@@ -15,7 +15,7 @@
 		"entity_containment": 3
 	},
 	"docs_coverage": {
-		"rich_entries": 8158,
+		"rich_entries": 8184,
 		"technical_rows": 1,
 		"technical_metadata_envelopes": 21
 	},

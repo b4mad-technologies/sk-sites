@@ -29,6 +29,13 @@
 			"witness": "rendered as its own catalogue page"
 		},
 		{
+			"kind": "area_shape_definitions",
+			"authored": 5,
+			"delivered": 5,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
+		},
+		{
 			"kind": "boundary_definitions",
 			"authored": 4,
 			"delivered": 4,
@@ -51,8 +58,8 @@
 		},
 		{
 			"kind": "capability_definitions",
-			"authored": 266,
-			"delivered": 266,
+			"authored": 280,
+			"delivered": 280,
 			"undelivered": 0,
 			"witness": "rendered as its own catalogue page"
 		},
@@ -97,6 +104,20 @@
 			"delivered": 2,
 			"undelivered": 0,
 			"witness": "shown in the srd bundle's 'About this bundle' block"
+		},
+		{
+			"kind": "coordinate_kind_definitions",
+			"authored": 2,
+			"delivered": 2,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
+		},
+		{
+			"kind": "distance_metric_definitions",
+			"authored": 1,
+			"delivered": 1,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
 		},
 		{
 			"kind": "dsl_macro_definitions",
@@ -226,8 +247,8 @@
 		},
 		{
 			"kind": "niche_definitions",
-			"authored": 51,
-			"delivered": 51,
+			"authored": 52,
+			"delivered": 52,
 			"undelivered": 0,
 			"witness": "rendered as its own catalogue page"
 		},
@@ -260,6 +281,13 @@
 			"witness": "rendered as its own catalogue page"
 		},
 		{
+			"kind": "pose_component_definitions",
+			"authored": 1,
+			"delivered": 1,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
+		},
+		{
 			"kind": "resource_definition_tag",
 			"authored": 32,
 			"delivered": 32,
@@ -272,6 +300,13 @@
 			"delivered": 81,
 			"undelivered": 0,
 			"witness": "rendered as its own catalogue page"
+		},
+		{
+			"kind": "role_definitions",
+			"authored": 3,
+			"delivered": 3,
+			"undelivered": 0,
+			"witness": "shown in the kavemouth bundle's 'About this bundle' block"
 		},
 		{
 			"kind": "roll_table_entries",
@@ -309,6 +344,13 @@
 			"witness": "rendered as its own catalogue page"
 		},
 		{
+			"kind": "substrate_definitions",
+			"authored": 2,
+			"delivered": 2,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
+		},
+		{
 			"kind": "tag_capability_grant",
 			"authored": 121,
 			"delivered": 121,
@@ -330,7 +372,7 @@
 			"witness": "rendered as its own catalogue page"
 		}
 	],
-	"authored": 32666,
-	"delivered": 32665,
+	"authored": 32695,
+	"delivered": 32694,
 	"undelivered": 1
 }

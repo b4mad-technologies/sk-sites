@@ -61,7 +61,7 @@ and authoring-wasm use the server-owned 3.1.1 release.
 
 ## Needed from other repositories
 
-The migrated sk-content snapshot `a9d0f9c23799326b2a46dd6edfb2be481bf346a1`
+The migrated sk-content snapshot `62cbe7034e7972896755cd7928caaa3052a8201c`
 uses SDK 0.2.1 and validate-wasm 3.1.1. SRD carries its own vocabulary;
 DM and Kavemouth depend on SRD. Its docs coverage table classifies
 `entity_port_definitions` and `pose_component_definitions`.
