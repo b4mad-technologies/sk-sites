@@ -49,26 +49,29 @@ stay as copied.
 
 | Package | Source |
 | --- | --- |
-| `@spellkave/scenario-kit@0.2.0` | sk-sdk; design-gen behaviour suite |
-| `@spellkave/tool-contracts@0.2.0` | sk-sdk; website |
-| `@spellkave/author-tools@0.2.0` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
-| `@spellkave/world-manifest@0.2.0` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
-| `@spellkave/world-model@0.2.0` | sk-sdk; website (`./docs-metadata`) |
-| `@spellkave/validate-wasm@3.1.0` | npm, aliased as `spellkave-validate-wasm` |
+| `@spellkave/scenario-kit@0.2.1` | sk-sdk; design-gen behaviour suite |
+| `@spellkave/tool-contracts@0.2.1` | sk-sdk; website |
+| `@spellkave/author-tools@0.2.1` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
+| `@spellkave/world-manifest@0.2.1` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
+| `@spellkave/world-model@0.2.1` | sk-sdk; website (`./docs-metadata`) |
+| `@spellkave/validate-wasm@3.1.1` | npm, aliased as `spellkave-validate-wasm` |
 
-The SDK dependencies are pinned to 0.2.0 from npm. Bindings, validate-wasm
-and authoring-wasm use the server-owned 3.1.0 release.
+The SDK dependencies are pinned to 0.2.1 from npm. Bindings, validate-wasm
+and authoring-wasm use the server-owned 3.1.1 release.
 
 ## Needed from other repositories
 
-The website's content must be valid for `@spellkave/validate-wasm` 3.1.0, and
-`@spellkave/srd-cc`'s `row-kind-coverage.toml` must classify the row kinds
+The migrated sk-content snapshot `a9d0f9c23799326b2a46dd6edfb2be481bf346a1`
+uses SDK 0.2.1 and validate-wasm 3.1.1. SRD carries its own vocabulary;
+DM and Kavemouth depend on SRD. Its docs coverage table classifies
 `entity_port_definitions` and `pose_component_definitions`.
 
 The website still imports `@spellkave/srd-cc` and reads content files by
-monorepo path (`REPO_ROOT/packages/...`). Until these are published, the
-website does not typecheck, test or build here. ui-lab and ui-widgets no
-longer depend on sk-content.
+monorepo path (`REPO_ROOT/packages/...`). Local website checks need a
+read-only sk-content checkout supplying those source exports and fixture
+paths. Clean CI cannot typecheck, test or build the website until these
+inputs are supplied or published. ui-lab and ui-widgets no longer depend on
+sk-content.
 
 `@spellkave/srd-cc` (sk-content, today `private`, version 0.0.0):
 
@@ -83,13 +86,13 @@ longer depend on sk-content.
 The two code exports point at TypeScript source. A published package needs
 built JavaScript, or the website keeps compiling it through Vite and tsx.
 
-`@spellkave/adventure-elven-mini` (sk-content, today `private`, version 0.0.0):
+`@spellkave/adventure-kavemouth` (sk-content, today `private`, version 0.0.0):
 
 | File | Used for |
 | --- | --- |
-| `fixtures/adventure.manifest.toml` and `fixtures/**` | docs projection root `/docs/adventures/elven-mini` |
-| `assets/elven-mini-art/**` (50 WebP) | compendium art mount; not in sk-content yet |
-| `assets/ccc3-maps/maps/**` | compendium map module |
+| `fixtures/adventure.manifest.toml` and `fixtures/**` | docs projection root `/docs/adventures/kavemouth` |
+| `assets/kavemouth-art/**` | compendium art mount; not in sk-content yet |
+| `assets/kavemouth-maps/maps/**` | compendium map module |
 
 After publishing, `apps/website/scripts/metadata-docs-registry.mts`,
 `metadata-docs-assets.mjs`, `copy-compendium.mjs` and the two capture
