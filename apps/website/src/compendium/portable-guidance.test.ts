@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { authoringDocMetadata, getAuthoringDoc } from "@spellkave/world-author/corpus";
+import { authoringDocMetadata, getAuthoringDoc } from "@spellkave/author-tools/docs";
 import { expect, it } from "vitest";
 import { resolveCompendiumRoute } from "./parse-path";
 import type { MarkdownDocsRoot } from "./project-authoring-docs";
@@ -23,6 +23,7 @@ it.each(
 	registry.MARKDOWN_DOCS_ROOTS.map((root) => [root.pageId, root] as const),
 )("web %s projects packaged identities/body bytes and separates unsupported references", (_pageId, root) => {
 	const { page, search, outputRoot: output } = realMarkdownDocsProjection(root.pageId);
+	expect(page.sections[0]?.documents).toHaveLength(root.documents?.length ?? 0);
 	for (const doc of page.sections[0]?.documents ?? []) {
 		const resolved = resolveCompendiumRoute(doc.href ?? "", { pages: [page] });
 		expect(resolved).toMatchObject({ page: "entry", slug: doc.slug });
@@ -46,7 +47,7 @@ it.each(
 	}
 	if (root.pageId === "guidance") {
 		expect(
-			page.sections[0]?.documents?.some((doc) => doc.guidance?.document_id === "cli/workflows"),
+			page.sections[0]?.documents?.some((doc) => doc.guidance?.document_id === "first-place"),
 		).toBe(true);
 		expect(
 			page.sections[0]?.documents?.every((doc) => doc.guidance?.content_status === "implemented"),
@@ -60,10 +61,10 @@ it.each(
 			),
 		).toBe(true);
 	}
-	if (root.pageId === "guidance") {
+	if (root.pageId === "guidance-references") {
 		const guide = JSON.parse(
 			readFileSync(
-				join(output, "documents/guidance/guides/find-an-authoring-pattern.json"),
+				join(output, "documents/guidance-references/guides/find-an-authoring-pattern.json"),
 				"utf8",
 			),
 		);

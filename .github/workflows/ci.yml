@@ -45,8 +45,8 @@ jobs:
 
   # Allowed to fail until its inputs are on npm: the website imports
   # @spellkave/srd-cc and reads @spellkave/adventure-kavemouth (sk-content)
-  # and world-author docs/ (sk-sdk) by monorepo path. PROVENANCE.md lists what
-  # each package must publish. Drop continue-on-error once they exist.
+  # by monorepo path. PROVENANCE.md lists what each package must publish.
+  # Drop continue-on-error once they exist.
   website:
     runs-on: ubuntu-24.04
     continue-on-error: true

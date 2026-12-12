@@ -1,6 +1,6 @@
 /**
  * Human-facing description of an attachment's `audience` (ADR-0130 D-3;
- * `packages/spellkave-world-author/docs/metadata-attachments.md`). The public
+ * `packages/spellkave-world-manifest/docs/metadata-attachments.md`). The public
  * compendium keeps showing every attachment, including non-public ones — it
  * only labels them, it does not hide them (sk-jay0.3.5.77 closes the earlier
  * proposal to hide them; sk-jay0.3.5.76 is why the label is read off the

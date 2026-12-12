@@ -8,7 +8,7 @@ import {
 	type LoadedBundleChain,
 	loadBundleChainDetailed,
 	loadFlattened,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import Ajv2020, { type ErrorObject, type ValidateFunction } from "ajv/dist/2020.js";
 import { docsDirectives } from "./docs-markdown";
 

@@ -27,3 +27,15 @@ patchedDependencies:
   # Copied from the Spellkave monorepo: lets the PixelLab SDK accept
   # subscription ("generations") usage. design-gen tests cover it.
   '@pixellab-code/pixellab@1.0.2': patches/@pixellab-code__pixellab@1.0.2.patch
+
+minimumReleaseAgeExclude:
+  - '@spellkave/bindings@3.1.0'
+  - '@spellkave/validate-wasm@3.1.0'
+  - '@spellkave/authoring-wasm@3.1.0'
+  - '@spellkave/agent-observability@0.2.0'
+  - '@spellkave/author-tools@0.2.0'
+  - '@spellkave/scenario-kit@0.2.0'
+  - '@spellkave/tool-contracts@0.2.0'
+  - '@spellkave/world-manifest@0.2.0'
+  - '@spellkave/world-map@0.2.0'
+  - '@spellkave/world-model@0.2.0'

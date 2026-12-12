@@ -16,16 +16,18 @@
 		"typecheck": "svelte-check --tsconfig ./tsconfig.json"
 	},
 	"dependencies": {
-		"@spellkave/tool-contracts": "0.1.2",
+		"@spellkave/tool-contracts": "0.2.0",
 		"@spellkave/authkit": "workspace:*",
 		"@spellkave/run-events-view": "workspace:*",
 		"@spellkave/ui": "workspace:*",
 		"@spellkave/ui-widgets": "workspace:*",
+		"@spellkave/world-model": "0.2.0",
 		"svelte": "^5.46.4"
 	},
 	"devDependencies": {
-		"@spellkave/world-author": "0.1.2",
-		"spellkave-validate-wasm": "npm:@spellkave/validate-wasm@0.1.0",
+		"@spellkave/author-tools": "0.2.0",
+		"@spellkave/world-manifest": "0.2.0",
+		"spellkave-validate-wasm": "npm:@spellkave/validate-wasm@3.1.0",
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@tailwindcss/vite": "^4.3.2",
 		"@testing-library/svelte": "^5.4.2",

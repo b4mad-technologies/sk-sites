@@ -14,7 +14,7 @@ import {
 	loadFlattened,
 	ROW_KIND_COMPOSITE_KEY,
 	ROW_KIND_NATURAL_KEY,
-} from "@spellkave/world-author";
+} from "@spellkave/world-manifest";
 import { authoredSourceRows, collectWitnesses, type DeliveryKeys, occurrenceKey } from "./delivery";
 import type {
 	DocsArticle,

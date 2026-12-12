@@ -39,9 +39,9 @@ checksums, enough for the checksum test.
 `package.json`, `pnpm-workspace.yaml` and `.gitignore` are new and small.
 The monorepo `mise.toml`, Nx `project.json` files and the authoring corpus
 generator calls were removed. design-gen lost its Nx project file and the
-monorepo `tsc-with-cache` wrapper; its behaviour suite (`behaviour/`) and
-guide drift test stay in the tree but do not run, because
-`@spellkave/behaviour` (moved to sk-sdk) is not on npm.
+monorepo `tsc-with-cache` wrapper. Its behaviour suite (`behaviour/`) and
+guide drift test run on `@spellkave/scenario-kit` (sk-sdk; the monorepo's
+`@spellkave/behaviour`). CI runs the drift test, not the behaviour suite.
 `apps/*/app.toml` (Cloudflare publication inventory) and `wrangler.jsonc`
 stay as copied.
 
@@ -49,12 +49,21 @@ stay as copied.
 
 | Package | Source |
 | --- | --- |
-| `@spellkave/tool-contracts@0.1.2` | npm |
-| `@spellkave/world-author@0.1.2` | npm |
-| `@spellkave/validate-wasm@0.1.0` | npm, aliased as `spellkave-validate-wasm` |
-| `@spellkave/behaviour` | not on npm (sk-sdk); design-gen behaviour suite waits for it |
+| `@spellkave/scenario-kit@0.2.0` | sk-sdk; design-gen behaviour suite |
+| `@spellkave/tool-contracts@0.2.0` | sk-sdk; website |
+| `@spellkave/author-tools@0.2.0` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
+| `@spellkave/world-manifest@0.2.0` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
+| `@spellkave/world-model@0.2.0` | sk-sdk; website (`./docs-metadata`) |
+| `@spellkave/validate-wasm@3.1.0` | npm, aliased as `spellkave-validate-wasm` |
+
+The SDK dependencies are pinned to 0.2.0 from npm. Bindings, validate-wasm
+and authoring-wasm use the server-owned 3.1.0 release.
 
 ## Needed from other repositories
+
+The website's content must be valid for `@spellkave/validate-wasm` 3.1.0, and
+`@spellkave/srd-cc`'s `row-kind-coverage.toml` must classify the row kinds
+`entity_port_definitions` and `pose_component_definitions`.
 
 The website still imports `@spellkave/srd-cc` and reads content files by
 monorepo path (`REPO_ROOT/packages/...`). Until these are published, the
@@ -81,11 +90,6 @@ built JavaScript, or the website keeps compiling it through Vite and tsx.
 | `fixtures/adventure.manifest.toml` and `fixtures/**` | docs projection root `/docs/adventures/elven-mini` |
 | `assets/elven-mini-art/**` (50 WebP) | compendium art mount; not in sk-content yet |
 | `assets/ccc3-maps/maps/**` | compendium map module |
-
-`@spellkave/world-author` (sk-sdk, npm 0.1.2): the package ships `dist`
-only. The website also reads `docs/patterns/**`, `docs/**` and
-`docs/metadata-attachments.md` from disk, so the package must add `docs/`
-to its files, or the website must use the `./corpus` export only.
 
 After publishing, `apps/website/scripts/metadata-docs-registry.mts`,
 `metadata-docs-assets.mjs`, `copy-compendium.mjs` and the two capture

@@ -1,5 +1,5 @@
 import type { DocsDslField, DocsDslTarget, DocsDslToken } from "@spellkave/ui-widgets/catalogue";
-import { tokenize_dsl_json } from "spellkave-validate-wasm";
+import { tokenize_dsl_json } from "spellkave-validate-wasm/node";
 import { isDslField } from "./reference-graph";
 
 interface WasmToken {

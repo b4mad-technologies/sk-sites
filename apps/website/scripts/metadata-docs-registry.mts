@@ -1,12 +1,19 @@
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { authoringDocMetadata, authoringDocSourcePath, listAuthoringDocs } from "@spellkave/world-author/corpus";
+import { authoringDocMetadata, authoringDocSourcePath, listAuthoringDocs } from "@spellkave/author-tools/docs";
 import type { MarkdownDocsRoot } from "../src/compendium/project-authoring-docs.ts";
 import type { DocsProjectionRoot } from "../src/compendium/project-metadata-docs.ts";
 import { DOCS_ART_ASSETS, DOCS_MODULE_ASSETS } from "./metadata-docs-assets.mjs";
 
 export const WEBSITE_ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 export const REPO_ROOT = resolve(WEBSITE_ROOT, "../..");
+// The authoring corpus ships inside the installed package; the labels below
+// still name its source path in sk-sdk, which `sourceBase` links to.
+const require = createRequire(import.meta.url);
+const patternSource = authoringDocSourcePath("patterns");
+if (!patternSource) throw new Error("Missing installed Patternbook source");
+const CORPUS_DOCS_DIR = dirname(dirname(require.resolve(patternSource)));
 const ART_MOUNTS = Object.fromEntries(DOCS_ART_ASSETS.map((asset) => [asset.pathPrefix, asset.publicMount]));
 const MODULE_MOUNTS = Object.fromEntries(DOCS_MODULE_ASSETS.map((asset) => [asset.module, { pathPrefix: asset.pathPrefix, publicMount: asset.publicMount }]));
 
@@ -46,20 +53,22 @@ export const DOCS_INDEX_PATH = join(WEBSITE_ROOT, "public/compendium/docs/index.
  * Non-manifest documentation roots: a sibling to `DOCS_PROJECTION_ROOTS`, not
  * one of its entries — see `project-authoring-docs.ts`'s own header for why
  * a folder of authored Markdown gets a separate small projector instead of a
- * `DocsProjectionRoot`. World-author's pattern catalog is the first one
+ * `DocsProjectionRoot`. World-manifest's pattern catalog is the first one
  * (sk-jay0.3.5.80: "never copy, always reference" — the SRD bundle used to
  * carry a byte-for-byte copy of these same files).
  */
 export const MARKDOWN_DOCS_ROOTS: MarkdownDocsRoot[] = [
 	{
-		sourceDir: join(REPO_ROOT, "packages/spellkave-world-author/docs/patterns"),
-		sourceLabel: "packages/spellkave-world-author/docs/patterns",
+		sourceDir: join(CORPUS_DOCS_DIR, "patterns"),
+		sourceLabel: "packages/spellkave-world-manifest/docs/patterns",
 		sourceBase: "https://github.com/b4mad-technologies/sk-sdk/blob/main/",
 		pageId: "authoring",
 		title: "Authoring Patterns",
 		navGroup: "reference",
 		introDocumentSlug: "index",
 		refFamily: "pattern",
+		// Keep stable reference routes for unverified patterns; they stay out of search.
+		includeUnsupported: true,
 		section: {
 			id: "patterns",
 			title: "Patterns",
@@ -76,12 +85,13 @@ const publicDocs = listAuthoringDocs().map((doc) => {
 	const slug = pattern ? (doc.id === "patterns" ? "index" : doc.id.slice("patterns/".length)) : doc.id.replaceAll("/", "~");
 	const metadata = authoringDocMetadata(doc.id);
 	if (!metadata) throw new Error(`Missing public doc metadata: ${doc.id}`);
+	if (!doc.source_path) throw new Error(`Missing public doc source: ${doc.id}`);
 	const supported = metadata.content_status === "implemented";
 	const pageId = pattern ? "authoring" : supported ? "guidance" : "guidance-references";
 	const sectionId = pattern ? "patterns" : "guides";
 	return {
 		id: slug, slug, title: doc.title, body: doc.body, metadata,
-		sourcePath: doc.source_path ?? `packages/spellkave-world-author/docs/${doc.kind === "example" ? `examples/${doc.id}.md` : authoringDocSourcePath(doc.id)}`,
+		sourcePath: doc.source_path,
 		pageId, href: `/docs/${pageId}/${sectionId}/${encodeURIComponent(slug)}`,
 	};
 });
@@ -91,12 +101,12 @@ if (!patternRoot) throw new Error("Missing Patternbook registry root");
 patternRoot.documents = publicDocs.filter((doc) => doc.pageId === "authoring");
 patternRoot.publishedSources = publishedSources;
 for (const [pageId, title, introDocumentSlug] of [
-	["guidance", "Portable product guidance", "find-an-authoring-pattern"],
+	["guidance", "Portable product guidance", "first-place"],
 	["guidance-references", "Planning and historical guidance references", "hosted-authoring-guidance"],
 ] as const) {
 	MARKDOWN_DOCS_ROOTS.push({
-		sourceDir: join(REPO_ROOT, "packages/spellkave-world-author/docs"),
-		sourceLabel: "packages/spellkave-world-author/docs", sourceBase: patternRoot.sourceBase,
+		sourceDir: CORPUS_DOCS_DIR,
+		sourceLabel: "packages/spellkave-world-manifest/docs", sourceBase: patternRoot.sourceBase,
 		pageId, title, introDocumentSlug, navGroup: "reference", refFamily: "guide",
 		section: { id: "guides", title, intro: "Package-owned guidance with shared document and corpus identity." },
 		documents: publicDocs.filter((doc) => doc.pageId === pageId), publishedSources,

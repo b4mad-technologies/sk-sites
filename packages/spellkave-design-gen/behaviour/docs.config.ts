@@ -1,5 +1,5 @@
 // What skgen's behaviour suite tells the document generators of
-// @spellkave/behaviour. The README stays hand-written (it explains the layer
+// @spellkave/scenario-kit. The README stays hand-written (it explains the layer
 // choices, the agent-session provenance contract and the legacy shims); the
 // guide and the evidence are generated under docs/. The command table is
 // read from `skgen --help`, the usage text skgen prints from src/cli.ts, so
@@ -8,9 +8,9 @@
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-import { defineDocs } from "@spellkave/behaviour/docs";
+import { defineDocs } from "@spellkave/scenario-kit/docs";
 
-const SKGEN = resolve(import.meta.dirname, "../../../bin/skgen");
+const SKGEN = resolve(import.meta.dirname, "../bin/skgen.js");
 
 /** One line per verb for the guide's table; the verbs themselves come from `skgen --help`. */
 const WHAT: Record<string, string> = {
@@ -58,5 +58,5 @@ export default defineDocs({
 		"behaviour/support/workspace.ts",
 		"behaviour/support/setup.ts",
 	],
-	watched: ["packages/spellkave-design-gen", "packages/spellkave-behaviour", "bin/skgen"],
+	watched: ["packages/spellkave-design-gen"],
 });

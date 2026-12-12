@@ -25,8 +25,11 @@
 		"clean": "rm -rf dist",
 		"build": "tsc",
 		"dev": "tsc --watch",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"typecheck": "tsc --noEmit && tsc --noEmit -p behaviour",
+		"test": "vitest run",
+		"test:behaviour": "vitest run --config vitest.behaviour.config.ts",
+		"guide": "behaviour-docs guide",
+		"report": "behaviour-docs report"
 	},
 	"dependencies": {
 		"@pixellab-code/pixellab": "1.0.2",
@@ -35,7 +38,11 @@
 		"tsx": "^4.19.2"
 	},
 	"devDependencies": {
+		"@spellkave/scenario-kit": "0.2.0",
 		"@types/node": "^24.12.4",
+		"allure-js-commons": "3.13.0",
+		"allure-vitest": "3.13.0",
+		"quickpickle": "1.11.2",
 		"typescript": "~5.9.3",
 		"vitest": "^3.2.6"
 	},

@@ -7,9 +7,9 @@
 // `--provider fake`. The package's `test` script does not pick it up; sk.yml
 // runs it as its own step.
 //
-// `pnpm guide` (`behaviour-docs guide`, from @spellkave/behaviour) turns the
+// `pnpm guide` (`behaviour-docs guide`, from @spellkave/scenario-kit) turns the
 // last run into docs/guide.md and docs/scenarios.md.
-import { behaviourConfig } from "@spellkave/behaviour/vitest";
+import { behaviourConfig } from "@spellkave/scenario-kit/vitest";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig(

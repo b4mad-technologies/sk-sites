@@ -78,6 +78,9 @@ place_graph_id = "guide/region"
 local_id = "room"
 substrate_id = "indoor"
 display_name = "Room"
+pos_x = 0
+pos_y = 0
+pos_present = true
 
 [[spatial_environment_state]]
 bundle_id = "guide"

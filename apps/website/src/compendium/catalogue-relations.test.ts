@@ -194,4 +194,4 @@ describe("catalogue exact joins", () => {
 });
 
 import { resolve } from "node:path";
-import { inspectManifest, loadFlattened } from "@spellkave/world-author";
+import { inspectManifest, loadFlattened } from "@spellkave/world-manifest";

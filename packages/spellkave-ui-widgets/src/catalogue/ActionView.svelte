@@ -11,7 +11,7 @@
 	 * generic list would print `on_success` and leave the reader to guess.
 	 *
 	 * Labels follow the vocabulary the authoring docs already fixed, from
-	 * `packages/spellkave-world-author/docs/patterns/offer-vs-resolution-roll.md`:
+	 * `packages/spellkave-world-manifest/docs/patterns/offer-vs-resolution-roll.md`:
 	 * an action is the RESOLUTION stage, its affordance the OFFER, and what it
 	 * points at on success or failure the CONSEQUENCE. No reader-side synonyms.
 	 */

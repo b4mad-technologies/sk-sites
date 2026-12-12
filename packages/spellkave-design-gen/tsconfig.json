@@ -10,7 +10,5 @@
 		"lib": ["ES2022", "DOM"],
 		"types": ["node"]
 	},
-	"include": ["src/**/*"],
-	// Needs @spellkave/behaviour (sk-sdk, not on npm yet); see vitest.config.ts.
-	"exclude": ["src/behaviour-docs.test.ts"]
+	"include": ["src/**/*"]
 }
