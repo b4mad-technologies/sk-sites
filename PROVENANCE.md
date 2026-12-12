@@ -49,21 +49,21 @@ stay as copied.
 
 | Package | Source |
 | --- | --- |
-| `@spellkave/scenario-kit@0.2.1` | sk-sdk; design-gen behaviour suite |
-| `@spellkave/tool-contracts@0.2.1` | sk-sdk; website |
-| `@spellkave/author-tools@0.2.1` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
-| `@spellkave/world-manifest@0.2.1` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
-| `@spellkave/world-model@0.2.1` | sk-sdk; website (`./docs-metadata`) |
+| `@spellkave/scenario-kit@0.3.0` | sk-sdk; design-gen behaviour suite |
+| `@spellkave/tool-contracts@0.3.0` | sk-sdk; website |
+| `@spellkave/author-tools@0.3.0` | sk-sdk; website authoring-docs index (`./docs`) and tool pages |
+| `@spellkave/world-manifest@0.3.0` | sk-sdk; website manifest tooling and manifest-owned pages in `docs/` |
+| `@spellkave/world-model@0.3.0` | sk-sdk; website (`./docs-metadata`) |
 | `@spellkave/validate-wasm@3.1.1` | npm, aliased as `spellkave-validate-wasm` |
 
-The SDK dependencies are pinned to 0.2.1 from npm. Bindings, validate-wasm
+The SDK dependencies are pinned to 0.3.0 from npm. Bindings, validate-wasm
 and authoring-wasm use the server-owned 3.1.1 release.
 
 ## Needed from other repositories
 
 The migrated sk-content main merge `949570f583c6250d0d989211fb21d0a6e8154e09`
-uses SDK 0.2.1 and validate-wasm 3.1.1. SRD carries its own vocabulary;
-DM and Kavemouth depend on SRD. Its docs coverage table classifies
+was authored against SDK 0.2.1 and validate-wasm 3.1.1. SRD carries its own
+vocabulary; DM and Kavemouth depend on SRD. Its docs coverage table classifies
 `entity_port_definitions` and `pose_component_definitions`.
 Its fixtures are unchanged from `62cbe7034e7972896755cd7928caaa3052a8201c`,
 the revision used to generate the committed website censuses.
