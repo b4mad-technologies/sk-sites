@@ -10,3 +10,6 @@ coverage/
 .idea/
 *.swp
 .local/
+.vitepress/src/
+.vitepress/cache/
+.vitepress/checks.json

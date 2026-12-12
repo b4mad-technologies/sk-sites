@@ -1,3 +1,12 @@
+---
+title: "Source and dependency provenance"
+summary: "Origins of the repository and the dependencies required by its applications."
+kind: "record"
+audience: [maintainer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Source and dependency provenance
 
 The initial source was copied with Git archive from Spellkave

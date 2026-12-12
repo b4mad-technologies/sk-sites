@@ -1,3 +1,12 @@
+---
+title: "Account surface"
+summary: "Design constraints for the signed-in account page."
+kind: "record"
+audience: [maintainer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Account Surface
 
 - Primary target: `apps/account/src/App.svelte`

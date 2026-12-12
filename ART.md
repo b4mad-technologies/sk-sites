@@ -1,3 +1,12 @@
+---
+title: "Art licence"
+summary: "Licences and attribution for repository artwork."
+kind: "reference"
+audience: [developer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Art licence
 
 Copyright (c) 2026 Marcel Hild, trading as B4mad Technologies.

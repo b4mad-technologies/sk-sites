@@ -1,3 +1,12 @@
+---
+title: "Website documentation metadata"
+summary: "Metadata conventions for website documentation exports."
+kind: "reference"
+audience: [developer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Website documentation metadata
 
 This website export-profile convention drives generic documentation overview

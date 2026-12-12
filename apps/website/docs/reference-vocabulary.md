@@ -1,3 +1,12 @@
+---
+title: "Public reference vocabulary"
+summary: "Reference targets and interaction rules for documentation links."
+kind: "reference"
+audience: [developer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Public reference vocabulary
 
 The documentation build emits `/compendium/docs/references.json` beside its

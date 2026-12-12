@@ -1,3 +1,12 @@
+---
+title: "Barbarian digest comparison"
+summary: "Captured prose comparison for a concise Barbarian character digest."
+kind: "record"
+audience: [maintainer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Barbarian MCP digest — OpenAI vs GLM
 
 *2026-09-18T14:55:59Z by Showboat 0.6.1*
