@@ -31,8 +31,10 @@ const REAL_DOCS_PROJECTION_TESTS = [
 
 const PORTABLE_GUIDANCE_TEST = "src/compendium/portable-guidance.test.ts";
 // Component suites have PascalCase filenames; the privacy suite also mounts a component.
-const NODE_COMPENDIUM_TESTS = globSync("src/compendium/[a-z]*.test.ts", { cwd: import.meta.dirname })
-	.filter((file) => !REAL_DOCS_PROJECTION_TESTS.includes(file)
+// Filesystem glob matching can be case-insensitive; classify the basename explicitly.
+const NODE_COMPENDIUM_TESTS = globSync("src/compendium/*.test.ts", { cwd: import.meta.dirname })
+	.filter((file) => /^src\/compendium\/[a-z]/.test(file)
+		&& !REAL_DOCS_PROJECTION_TESTS.includes(file)
 		&& file !== PORTABLE_GUIDANCE_TEST
 		&& file !== "src/compendium/role-binding-privacy.test.ts");
 const NODE_CONDITIONS = { conditions: ["node"] };
