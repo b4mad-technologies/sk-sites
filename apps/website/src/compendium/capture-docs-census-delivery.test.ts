@@ -10,14 +10,14 @@ import { useCaptureFixture } from "./capture-docs-census.fixture";
 const fixture = useCaptureFixture();
 
 describe("real read-only census capture", () => {
-	it("refuses delivery drift even when both census snapshots match", () => {
+	it("refuses delivery drift even when both census snapshots match", async () => {
 		const { capture, docsRoots, snapshotRoot, snapshots } = fixture;
 		const path = join(snapshotRoot, "delivery-report.json");
 		const delivery = JSON.parse(readFileSync(path, "utf8"));
 		delivery.delivered += 1;
 		writeFileSync(path, `${JSON.stringify(delivery, null, "\t")}\n`);
 		const before = snapshots();
-		expect(() => capture({ check: true, snapshotRoot, docsRoots })).toThrow("delivery-report.json");
+		await expect(capture({ check: true, snapshotRoot, docsRoots })).rejects.toThrow("delivery-report.json");
 		expect(snapshots()).toEqual(before);
 	}, 180_000);
 });

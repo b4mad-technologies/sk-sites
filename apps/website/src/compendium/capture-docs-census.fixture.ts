@@ -6,12 +6,16 @@
  * the whole real corpus; vitest runs files in parallel and the tests of one
  * file in sequence (sk-jay0.7.164.34).
  */
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
 import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, beforeAll } from "vitest";
 import type { DocsProjectionRoot } from "./project-metadata-docs";
+
+const execFileAsync = promisify(execFile);
 
 const websiteRoot = resolve(import.meta.dirname, "../..");
 const repoRoot = resolve(websiteRoot, "../..");
@@ -26,7 +30,7 @@ export type CaptureFixture = {
 		check: boolean;
 		snapshotRoot: string;
 		docsRoots: readonly DocsProjectionRoot[];
-	}) => void;
+	}) => Promise<void>;
 	snapshots: () => string[];
 };
 
@@ -58,10 +62,16 @@ export function useCaptureFixture(): CaptureFixture {
 					? { ...root, rootManifestPath: fixture.fixturePath }
 					: root,
 		);
-		const module = await import(
-			pathToFileURL(join(websiteRoot, "scripts/capture-docs-census.mjs")).href
-		);
-		fixture.capture = module.captureDocsCensus;
+		// Run the Node authoring entry point in a child so long synchronous
+		// corpus processing cannot block Vitest's worker/reporting messages.
+		const captureUrl = pathToFileURL(join(websiteRoot, "scripts/capture-docs-census.mjs")).href;
+		fixture.capture = async (options) => {
+			await execFileAsync(process.execPath, [
+				"--import", "tsx", "--input-type=module", "-e",
+				`import { captureDocsCensus } from ${JSON.stringify(captureUrl)}; captureDocsCensus(JSON.parse(process.argv[1]));`,
+				JSON.stringify(options),
+			], { cwd: websiteRoot });
+		};
 		fixture.snapshots = () =>
 			snapshotNames.map((name) => readFileSync(join(fixture.snapshotRoot, name), "utf8"));
 	});

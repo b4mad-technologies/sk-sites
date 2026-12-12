@@ -13,7 +13,7 @@ import { useCaptureFixture } from "./capture-docs-census.fixture";
 const fixture = useCaptureFixture();
 
 describe("real read-only census capture", () => {
-	it("accepts a count-neutral description assignment edit without writing snapshots", () => {
+	it("accepts a count-neutral description assignment edit without writing snapshots", async () => {
 		const { capture, docsRoots, fixturePath, originalFixture, snapshotRoot, snapshots } = fixture;
 		const assignment = 'description = "Aldwin sits by the hearth, ledger open on his knee."';
 		expect(originalFixture).toContain(assignment);
@@ -25,7 +25,7 @@ describe("real read-only census capture", () => {
 			),
 		);
 		const before = snapshots();
-		expect(() => capture({ check: true, snapshotRoot, docsRoots })).not.toThrow();
+		await expect(capture({ check: true, snapshotRoot, docsRoots })).resolves.toBeUndefined();
 		expect(snapshots()).toEqual(before);
 	}, 180_000);
 });

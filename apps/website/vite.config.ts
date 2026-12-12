@@ -87,6 +87,10 @@ export default defineConfig(({ mode }) => {
 						"import.meta.env.VITE_SPELLKAVE_DEV_TOKEN": JSON.stringify(devToken),
 					},
 		test: {
+			// Each corpus suite projects thousands of rows. Bound concurrent
+			// projections so synchronous work does not starve worker RPC replies.
+			maxWorkers: 2,
+			minWorkers: 1,
 			environment: "jsdom",
 			// Packed SDK tooling executes in Node, including in the mixed privacy suite.
 			server: { deps: { external: ["@spellkave/world-manifest"] } },
