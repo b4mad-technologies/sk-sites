@@ -1,0 +1,352 @@
+{
+  "groups": [
+    "Start here",
+    "Guides",
+    "Concepts",
+    "Reference",
+    "Language",
+    "Behaviour",
+    "Decisions",
+    "Agent skills",
+    "Maintainers",
+    "Content",
+    "Status"
+  ],
+  "rules": [
+    {
+      "path": "AGENTS.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "ART.md",
+      "group": "Reference"
+    },
+    {
+      "path": "CLAUDE.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "DESIGN.md",
+      "group": "Reference"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "README.md",
+      "group": "Start here"
+    },
+    {
+      "path": "apps/account/.impeccable/surfaces/apps-account-src-app-svelte.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/account/AGENTS.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/account/CLAUDE.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/ui-lab/demos/living-grammar-reference/demo.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/ui-lab/src/docs/LICENSE-bits-ui.md",
+      "group": "Reference"
+    },
+    {
+      "path": "apps/website/AGENTS.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/website/CLAUDE.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "apps/website/README.md",
+      "group": "Start here"
+    },
+    {
+      "path": "apps/website/docs/metadata-docs.md",
+      "group": "Reference"
+    },
+    {
+      "path": "apps/website/docs/reference-vocabulary.md",
+      "group": "Reference"
+    },
+    {
+      "path": "packages/spellkave-authkit/README.md",
+      "group": "Reference"
+    },
+    {
+      "path": "packages/spellkave-design-gen/README.md",
+      "group": "Reference"
+    },
+    {
+      "path": "packages/spellkave-design-gen/docs/guide.md",
+      "group": "Behaviour"
+    },
+    {
+      "path": "packages/spellkave-design-gen/docs/scenarios.md",
+      "group": "Behaviour"
+    },
+    {
+      "path": "packages/spellkave-design-gen/samples/README.md",
+      "group": "Guides"
+    },
+    {
+      "path": "packages/spellkave-design-gen/samples/barbarian-flatten.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "packages/spellkave-design-gen/samples/barbarian-mcp-digest.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "packages/spellkave-map-canvas/README.md",
+      "group": "Reference"
+    },
+    {
+      "path": "packages/spellkave-ui-widgets/README.md",
+      "group": "Reference"
+    },
+    {
+      "path": "packages/spellkave-ui-widgets/src/fixtures/README.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "packages/spellkave-ui/README.md",
+      "group": "Reference"
+    },
+    {
+      "path": "vendor/impeccable/README.md",
+      "group": "Maintainers"
+    },
+    {
+      "path": "docs/docs-site.md",
+      "group": "Guides"
+    }
+  ],
+  "metadata": {
+    "AGENTS.md": {
+      "title": "AGENTS.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "CLAUDE.md": {
+      "title": "CLAUDE.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "DESIGN.md": {
+      "title": "Spellkave design language",
+      "summary": "Design tokens and visual rules used by the component catalogue.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "README.md": {
+      "title": "Spellkave sites",
+      "summary": "Web applications and shared Svelte packages in this repository.",
+      "kind": "overview",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/account/AGENTS.md": {
+      "title": "apps/account/AGENTS.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/account/CLAUDE.md": {
+      "title": "apps/account/CLAUDE.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/ui-lab/src/docs/LICENSE-bits-ui.md": {
+      "title": "Bits UI layout licence",
+      "summary": "Third-party licence and attribution for the documentation layout.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/website/AGENTS.md": {
+      "title": "apps/website/AGENTS.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/website/CLAUDE.md": {
+      "title": "apps/website/CLAUDE.md agent instructions",
+      "summary": "Repository rules and navigation for coding agents.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "apps/website/README.md": {
+      "title": "Spellkave public site",
+      "summary": "Application structure and integration rules for the public website.",
+      "kind": "overview",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-authkit/README.md": {
+      "title": "@spellkave/authkit",
+      "summary": "Usage and integration reference for @spellkave/authkit.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-design-gen/README.md": {
+      "title": "@spellkave/design-gen",
+      "summary": "Usage and integration reference for @spellkave/design-gen.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-design-gen/samples/README.md": {
+      "title": "Prose samples",
+      "summary": "Instructions for reading and recording prose comparison samples.",
+      "kind": "guide",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-map-canvas/README.md": {
+      "title": "@spellkave/map-canvas",
+      "summary": "Usage and integration reference for @spellkave/map-canvas.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-ui-widgets/README.md": {
+      "title": "@spellkave/ui-widgets",
+      "summary": "Usage and integration reference for @spellkave/ui-widgets.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-ui-widgets/src/fixtures/README.md": {
+      "title": "Sample place map renders",
+      "summary": "Fixture conventions for the map widget rendering tests.",
+      "kind": "reference",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "packages/spellkave-ui/README.md": {
+      "title": "@spellkave/ui",
+      "summary": "Usage and integration reference for @spellkave/ui.",
+      "kind": "reference",
+      "audience": [
+        "developer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    },
+    "vendor/impeccable/README.md": {
+      "title": "Vendored design parser",
+      "summary": "Origin and licence of the design configuration parser.",
+      "kind": "record",
+      "audience": [
+        "maintainer"
+      ],
+      "quality": "unverified",
+      "tags": [
+        "documentation"
+      ]
+    }
+  },
+  "undeclaredMax": 0
+}

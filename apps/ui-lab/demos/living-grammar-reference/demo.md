@@ -1,3 +1,12 @@
+---
+title: "Living Grammar composition evidence"
+summary: "Captured desktop and mobile views of the shared composition."
+kind: "record"
+audience: [maintainer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Living Grammar shared composition
 
 *2026-08-24T15:50:23Z by Showboat 0.6.1*

@@ -39,3 +39,4 @@ minimumReleaseAgeExclude:
   - '@spellkave/world-manifest@0.3.0'
   - '@spellkave/world-map@0.3.0'
   - '@spellkave/world-model@0.3.0'
+  - '@spellkave/docs-theme@0.4.0'

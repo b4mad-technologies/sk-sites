@@ -1,3 +1,12 @@
+---
+title: "Barbarian flatten comparison"
+summary: "Captured prose comparison for converting Barbarian traits into a paragraph."
+kind: "record"
+audience: [maintainer]
+quality: "unverified"
+tags: [documentation]
+---
+
 # Barbarian flatten — OpenAI vs GLM
 
 *2026-09-18T14:55:30Z by Showboat 0.6.1*

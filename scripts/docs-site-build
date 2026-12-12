@@ -1,0 +1,68 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildInfo } from '@spellkave/docs-theme/build';
+import { inventory, pagePath, root } from './lib/docs-site.mjs';
+
+const { revision } = buildInfo(root);
+const evidence = join(root, '.vitepress/checks.json');
+const record = (Result, values) => writeFileSync(evidence, JSON.stringify({ Revision: revision, Result, ...values }, null, 2) + '\n');
+record('running');
+try {
+  const { pages, undeclared } = inventory();
+  const links = spawnSync(process.execPath, ['scripts/check-links.mjs'], { cwd: root, stdio: 'inherit' });
+  assert.equal(links.status, 0, 'Repository links must resolve');
+  const tests = spawnSync(process.execPath, ['--test', 'scripts/lib/docs-site.test.mjs'], { cwd: root, stdio: 'inherit' });
+  assert.equal(tests.status, 0, 'Documentation helper tests must pass');
+  record('source checks passed', {
+    Inventory: `${pages.length} tracked Markdown pages, each with one group`,
+    Metadata: `${undeclared} undeclared pages; within committed maximum`,
+    Links: 'Repository paths checked; VitePress checks rendered page links during build',
+    'Built output': 'Chrome, 404, corpus and raw checks run after rendering; any failure fails CI',
+  });
+  const build = spawnSync('pnpm', ['exec', 'vitepress', 'build'], { cwd: root, stdio: 'inherit' });
+  assert.equal(build.status, 0, 'VitePress must build without broken page links');
+  const dist = join(root, '.vitepress/dist');
+  const corpus = JSON.parse(readFileSync(join(dist, 'corpus.json'), 'utf8'));
+  assert.equal(corpus.revision, revision);
+  assert.equal(corpus.site, 'sites');
+  assert.equal(corpus.pages.length, pages.length);
+  assert.equal(new Set(corpus.pages.map((p) => p.source)).size, pages.length);
+  const sourceSet = new Set(pages.map((p) => p.source));
+  for (const page of corpus.pages) {
+    assert(sourceSet.has(page.source), `Unexpected page: ${page.source}`);
+    assert(existsSync(join(dist, pagePath(page.source).replace(/\.md$/, '.html'))), `No HTML: ${page.source}`);
+    const raw = readFileSync(join(dist, page.raw));
+    assert.equal(createHash('sha256').update(raw).digest('hex'), page.sha256);
+    assert.deepEqual(raw, readFileSync(join(root, page.source)));
+  }
+  const htmlFiles = readdirSync(dist, { recursive: true }).filter((f) => f.endsWith('.html'));
+  assert.equal(htmlFiles.length, pages.length + 2, 'Tracked pages plus Status and 404');
+  let chrome;
+  for (const file of htmlFiles) {
+    const html = readFileSync(join(dist, file), 'utf8');
+    const bar = html.match(/<nav class="docs-sites"[\s\S]*?<\/nav>/)?.[0];
+    const footer = html.match(/<footer class="docs-build"[\s\S]*?<\/footer>/)?.[0];
+    assert(bar && footer, `Missing shared chrome: ${file}`);
+    assert(/aria-current="page"[^>]*>\s*Sites\s*</.test(bar), `Current site: ${file}`);
+    assert(!/server\.docs|meta\.docs|operations\.docs|npc-host\.docs/.test(bar), `Private site in public bar: ${file}`);
+    assert(footer.includes(`/commit/${revision}`), `Revision footer: ${file}`);
+    assert(/<time[^>]* datetime="[^"]+Z"[^>]*>/.test(footer), `UTC footer: ${file}`);
+    assert(html.includes('Spellkave Sites'), `Title: ${file}`);
+    assert(/href="\/status(?:\.html)?"/.test(html), `Status nav: ${file}`);
+    chrome ??= { bar, footer };
+    assert.equal(bar, chrome.bar, `Shared site bar differs: ${file}`);
+    assert.equal(footer, chrome.footer, `Shared footer differs: ${file}`);
+  }
+  const status = readFileSync(join(dist, 'status.html'), 'utf8');
+  for (const section of ['build', 'release', 'units', 'tests', 'pages', 'checks']) assert(status.includes(`id="${section}"`), `Missing Status section: ${section}`);
+  assert(!status.includes('id="beads"'), 'Public Status must not show beads');
+  record('pass', { Pages: pages.length, Undeclared: undeclared, Checks: 'Inventory, metadata, links, shared chrome including 404, corpus, raw bytes and Status all passed' });
+  console.log(`Documentation checks passed: ${pages.length} pages, ${undeclared} undeclared (${revision}).`);
+} catch (error) {
+  record('fail', { Error: error.message });
+  throw error;
+}
