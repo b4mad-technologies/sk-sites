@@ -1,6 +1,6 @@
 {
-	"total_entry_count": 8184,
-	"digest": "12a9d084732283ba981c7d97c8367c63202bff528f8dab290be630d34fab487a",
+	"total_entry_count": 8187,
+	"digest": "6e2ae3621028381a7f972951fde5a0d5f92316b661ebdef157e3f8fbe3d2482f",
 	"pages": [
 		{
 			"page_id": "kavemouth",
@@ -92,8 +92,8 @@
 				},
 				{
 					"id": "mechanics",
-					"entry_count": 2554,
-					"digest": "df0751522eefbb15e84b017c745e4373a22a5d228cd70308f19cc055744d9f95"
+					"entry_count": 2557,
+					"digest": "9a69ba3f19cfdceffd63fdbb0af7fa9e48b405d11a188a665c1faa6fd34488bf"
 				},
 				{
 					"id": "monsters",

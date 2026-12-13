@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       # To update: pin a full sk-content main SHA, then pass all three website gates.
-      SK_CONTENT_REV: 7025880419b044cf40faa48143c36b4e09e06cc1
+      SK_CONTENT_REV: 2741470bf451a24d7a31da791f2f5eac7a07439e
       # Temporary source links add workspace packages after the frozen install (PR #5).
       pnpm_config_verify_deps_before_run: warn
     steps:
