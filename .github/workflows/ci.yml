@@ -43,13 +43,13 @@ jobs:
       - name: Pack the npm packages and test the tarballs
         run: pnpm test:pack
 
-  # Allowed to fail until its inputs are on npm: the website imports
-  # @spellkave/srd-cc and reads @spellkave/adventure-kavemouth (sk-content)
-  # by monorepo path. PROVENANCE.md lists what each package must publish.
-  # Drop continue-on-error once they exist.
   website:
     runs-on: ubuntu-24.04
-    continue-on-error: true
+    env:
+      # To update: pin a full sk-content main SHA, then pass all three website gates.
+      SK_CONTENT_REV: 2741470bf451a24d7a31da791f2f5eac7a07439e
+      # Temporary source links add workspace packages after the frozen install (PR #5).
+      pnpm_config_verify_deps_before_run: warn
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -62,9 +62,27 @@ jobs:
         run: |
           npm install --global pnpm@11.13.1
           pnpm install --frozen-lockfile
+      - name: Check out website content sources
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: b4mad-technologies/sk-content
+          ref: ${{ env.SK_CONTENT_REV }}
+          path: .local/sk-content
+          persist-credentials: false
+      - name: Link website content inputs
+        run: |
+          # Match local checks: source exports plus the existing monorepo paths.
+          ln -s ../.local/sk-content/packages/spellkave-srd-cc packages/spellkave-srd-cc
+          ln -s ../.local/sk-content/packages/spellkave-adventure-kavemouth packages/spellkave-adventure-kavemouth
+          ln -s "$GITHUB_WORKSPACE/packages/spellkave-srd-cc" apps/website/node_modules/@spellkave/srd-cc
+          # Resolve source imports with the website's frozen dependencies; no content install.
+          ln -s "$GITHUB_WORKSPACE/apps/website/node_modules" .local/sk-content/node_modules
       - run: pnpm --filter @spellkave/website run typecheck
       - run: pnpm --filter @spellkave/website run test
       - run: pnpm --filter @spellkave/website run build
+        env:
+          # Build guard only; website tests assert their own defaults.
+          VITE_SPELLKAVE_LOGIN_ORIGIN: https://login.example.test
 
   docs:
     runs-on: ubuntu-24.04
