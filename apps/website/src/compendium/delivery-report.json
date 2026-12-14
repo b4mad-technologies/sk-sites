@@ -204,6 +204,13 @@
 			"witness": "rendered as its own catalogue page"
 		},
 		{
+			"kind": "extent_kind_definitions",
+			"authored": 3,
+			"delivered": 3,
+			"undelivered": 0,
+			"witness": "rendered as its own catalogue page"
+		},
+		{
 			"kind": "metadata_attachments",
 			"authored": 4086,
 			"delivered": 4086,
@@ -372,7 +379,7 @@
 			"witness": "rendered as its own catalogue page"
 		}
 	],
-	"authored": 32695,
-	"delivered": 32694,
+	"authored": 32698,
+	"delivered": 32697,
 	"undelivered": 1
 }
