@@ -44,8 +44,9 @@ figcaption { padding: 16px 24px; font-size: .72rem; color: #c9c2ad; display: fle
 .source-detail time, .source-detail span { display: block; font-size: .72rem; }
 .capture-age { font-size: .75rem; color: var(--muted-foreground); margin: 0 0 16px; }
 .metrics { display: grid; grid-template-columns: 1fr 1fr; margin: 0; gap: 24px; }
+.metrics > div { min-width: 0; }
 .metrics dt { color: var(--muted-foreground); font-size: .8rem; }
-.metrics dd { margin: 0; font-size: 2.4rem; line-height: 1.4; }
+.metrics dd { margin: 0; font-size: 2.4rem; line-height: 1.4; overflow-wrap: anywhere; }
 .metrics .energy { grid-column: 1/-1; display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--input); padding-top: 16px; }
 .energy dd { font-size: 2rem; }
 .energy dd span { font-size: 1rem; color: var(--muted-foreground); }

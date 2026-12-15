@@ -19,6 +19,8 @@ At 1440 × 1200, the pool and readout share a two-column plate, with all five
 moments in a horizontal timeline. At 390 × 844 and 320 × 740, the plate stacks
 and timeline becomes a vertical list. Document width matches viewport width;
 all buttons have targets at least 44 pixels high.
+Synthetic maximum safe-integer actor and place counts also fit the 320-pixel
+readout without horizontal overflow; long values wrap within their columns.
 
 ![Desktop recorded replay](evidence/desktop.png)
 
