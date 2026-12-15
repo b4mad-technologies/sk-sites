@@ -70,3 +70,28 @@ export function linkTarget(source, href, tracked) {
   const prefix = path === '.' ? '' : path + '/';
   if ([...tracked].some((file) => file.startsWith(prefix))) return { path: path === '.' ? '' : path, suffix: split[2], directory: true };
 }
+
+// A dated level-two heading is both a post and its permalink on the page.
+export function devlogFeed(markdown) {
+  const page = 'https://sites.docs.spellkave.com/devlog';
+  const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  const seen = new Set();
+  let previous = '';
+  const items = [...markdown.matchAll(/^## (.+)$/gm)].map(([, heading]) => {
+    const [, day, title] = /^(\d{4}-\d{2}-\d{2}) (.+)$/.exec(heading) ?? [];
+    const date = new Date(day + 'T00:00:00Z');
+    const link = page + '#' + slug(heading);
+    if (!title || !Number.isFinite(+date) || date.toISOString().slice(0, 10) !== day ||
+        (previous && day > previous) || seen.has(link)) {
+      throw Error('Expected unique devlog headings, newest first: ## YYYY-MM-DD Plain title');
+    }
+    previous = day;
+    seen.add(link);
+    return `<item><title>${escape(title)}</title><link>${link}</link><guid>${link}</guid><pubDate>${date.toUTCString()}</pubDate></item>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Spellkave Devlog</title><link>${page}</link>
+<description>Experiments in building Spellkave with AI agents</description>
+${items.join('\n')}
+</channel></rss>\n`;
+}

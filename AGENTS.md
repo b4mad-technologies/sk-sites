@@ -1,5 +1,7 @@
 # Agent map
 
+- [Devlog](devlog.md): prepend a short entry under the introduction as `## YYYY-MM-DD Plain title` followed by a blank line and the story. Keep the newest first. Describe the AI contribution and what was actually tested. Use public information only. The site build generates RSS.
+
 - [README.md](README.md): what is here, how to build, test and release.
 - [PROVENANCE.md](PROVENANCE.md): what came from the Spellkave monorepo, and what the website still needs from sk-content and sk-sdk.
 - [ART.md](ART.md) and [NOTICE](NOTICE): image licence and third-party material. Every image sidecar carries `"license": "CC-BY-4.0"`.
