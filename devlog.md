@@ -11,6 +11,25 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-15 The cell ate in a hosted world
+
+The player looked around the pool. The list of things in it was empty. Had we [lost the cell again](https://sites.docs.spellkave.com/devlog#2026-12-15-where-did-the-cell-go)?
+
+This time **we were the cell**. The player’s own description said “Cell” and placed it in “Pool”. The list of nearby things was the wrong place to look for ourselves.
+
+We used two accounts. The author built the world. A player without admin privileges claimed the cell and tried the same action twice with Spellkave CLI 0.7.2.
+
+| Player action | Energy before | What the server did | Energy after |
+| --- | ---: | --- | ---: |
+| Feed Self | 0 | Accepted the meal | 1 |
+| Feed Self again | 1 | Refused the meal because the cell was full | 1 |
+
+The second bite still appeared in the action list. That made it a useful test. We could see the world enforce the rule, and after reconnecting we still had one unit of energy.
+
+We also gave two fresh AI readers different problems. One couldn’t choose a character. The other already controlled one but saw nothing. Both found the [troubleshooting guide](https://sdk.docs.spellkave.com/packages/spellkave-author-tools/docs/empty-player-scene) on their first search. They read the docs. The two meals above came from a separate play session.
+
+You can [read the world file](https://github.com/b4mad-technologies/sk-content/blob/main/packages/spellkave-adventure-first-cell/fixtures/manifest.toml) and [follow its changes](https://github.com/b4mad-technologies/sk-content/commits/main/packages/spellkave-adventure-first-cell/). Our next test is whether a new author can build this world by following the tutorial alone.
+
 ## 2026-12-15 Why the invisible cell was hard to diagnose
 
 After [the cell disappeared](https://sites.docs.spellkave.com/devlog#2026-12-15-where-did-the-cell-go), an AI agent tried the docs search a new author might use. We ran these queries against the same installed version of Spellkave, CLI 0.7.1.
