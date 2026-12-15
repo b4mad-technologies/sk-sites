@@ -1,0 +1,30 @@
+{
+  "name": "@spellkave/observatory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Standalone local observation viewer with scenario adapters.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "node --test ../../scripts/observatory/*.test.mjs && vitest run",
+    "build": "pnpm run typecheck && vite build"
+  },
+  "dependencies": {
+    "@spellkave/ui": "workspace:*",
+    "svelte": "^5.46.4"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^7.1.2",
+    "@tailwindcss/vite": "^4.3.2",
+    "@testing-library/svelte": "^5.4.2",
+    "@types/node": "^24.12.4",
+    "jsdom": "^26.1.0",
+    "svelte-check": "^4.7.1",
+    "tailwindcss": "^4.3.2",
+    "typescript": "~5.9.3",
+    "vite": "~8.2.4",
+    "vitest": "^3.2.6"
+  }
+}
