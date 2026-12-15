@@ -11,6 +11,18 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-15 Where did the cell go?
+
+Our world has one pool and one cell. How many places could it possibly hide?
+
+In a server test, we gave a player control of the cell. The world file said the cell was in the pool. The player saw an empty scene.
+
+Two coding agents followed different clues. One found that calling the cell a player character still left it out of the [list of playable characters](https://github.com/b4mad-technologies/sk-content/pull/16). The other found that even with control of the cell, the player needed a starting position to see anything.
+
+The telling experiment was to leave the player in control and change just one thing. The world owner placed the cell in the pool again, this time setting its position. **The cell appeared.**
+
+We [added the starting position](https://github.com/b4mad-technologies/sk-content/pull/17) to the world file. An offline test now checks that the cell starts in the same pool the file says it belongs to. Next we want to join a hosted world as a player and see the pool without the owner having to step in.
+
 ## 2026-12-15 The second bite failed for the right reason
 
 Our cell nearly missed its first meal because of one word, `true`.
