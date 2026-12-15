@@ -57,6 +57,11 @@ try {
     assert.equal(bar, chrome.bar, `Shared site bar differs: ${file}`);
     assert.equal(footer, chrome.footer, `Shared footer differs: ${file}`);
   }
+  const observatory = readFileSync(join(dist, 'observatory.html'), 'utf8');
+  const moments = JSON.parse(readFileSync(join(root, 'observations/first-life.json'), 'utf8'));
+  assert.equal(observatory.match(/aria-pressed="(?:false|true)"/g)?.length, moments.length, 'One control per observation');
+  assert.equal(observatory.match(/aria-pressed="true"/g)?.length, 1, 'One active observation');
+  assert(observatory.includes('datetime="' + moments.at(-1).date + '"'), 'Latest observation date');
   const status = readFileSync(join(dist, 'status.html'), 'utf8');
   for (const section of ['build', 'release', 'units', 'tests', 'pages', 'checks']) assert(status.includes(`id="${section}"`), `Missing Status section: ${section}`);
   assert(!status.includes('id="beads"'), 'Public Status must not show beads');
