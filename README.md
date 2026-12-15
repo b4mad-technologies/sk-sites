@@ -4,7 +4,7 @@ The Spellkave web apps and the design system they share: the public website,
 the account page, the ui-lab component catalogue, and the Svelte packages
 behind them.
 
-Read the [Spellkave Devlog](devlog.md) for experiments with game rules and AI agents.
+Read the [Spellkave Devlog](devlog.md) for experiments with game rules and AI agents. [Replay First Life](observatory.md) in the Evolution Observatory.
 
 | Path | What it is | npm |
 | --- | --- | --- |

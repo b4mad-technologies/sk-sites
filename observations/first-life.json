@@ -1,0 +1,7 @@
+[
+  {"date":"2026-12-15","event":"empty","actors":0,"places":0,"energy":null},
+  {"date":"2026-12-15","event":"arrival","actors":1,"places":1,"energy":0},
+  {"date":"2026-12-15","event":"fed","actors":1,"places":1,"energy":1},
+  {"date":"2026-12-15","event":"refused","actors":1,"places":1,"energy":1},
+  {"date":"2026-12-15","event":"survey","actors":1,"places":1,"energy":1}
+]

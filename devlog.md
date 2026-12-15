@@ -9,7 +9,7 @@ tags: [devlog, development]
 
 # Spellkave Devlog
 
-We write about the experiments behind Spellkave, including where our AI agents get stuck. [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
+We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
 ## 2026-12-15 The cell ate in a hosted world
 

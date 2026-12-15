@@ -2,7 +2,9 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node
 import { dirname, join } from 'node:path';
 import { buildInfo, createCorpus, docsConfig, readGit, writeCorpus } from '@spellkave/docs-theme/build';
 import { devlogFeed, inventory, linkTarget, repository, root, route, slug } from '../scripts/lib/docs-site.mjs';
+import { validateHistory } from '../scripts/lib/observations.mjs';
 
+validateHistory(JSON.parse(readFileSync(join(root, 'observations/first-life.json'), 'utf8')));
 const { config, pages } = inventory();
 const build = buildInfo(root);
 const srcDir = join(root, '.vitepress/src');
@@ -50,7 +52,7 @@ export default {
   ...shared,
   head: [...(shared.head ?? []), ['link', { rel: 'alternate', type: 'application/rss+xml', title: 'Spellkave Devlog', href: '/devlog.xml' }]],
   srcDir, outDir: join(root, '.vitepress/dist'), cacheDir: join(root, '.vitepress/cache'),
-  themeConfig: { ...shared.themeConfig, nav: [{ text: 'Start here', link: '/' }, { text: 'Devlog', link: '/devlog' }, ...shared.themeConfig.nav], search: { provider: 'local' } },
+  themeConfig: { ...shared.themeConfig, nav: [{ text: 'Start here', link: '/' }, { text: 'Devlog', link: '/devlog' }, { text: 'Observatory', link: '/observatory' }, ...shared.themeConfig.nav], search: { provider: 'local' } },
   markdown: { anchor: { slugify: slug }, config(md) {
     md.core.ruler.push('source-links', (state) => {
       const from = sourceByTarget.get(state.env.relativePath);
@@ -69,6 +71,7 @@ export default {
     const htmlTags = new Set('a b br code details div em hr i img kbd li ol p pre span strong sub summary sup table tbody td th thead tr ul'.split(' '));
     for (const type of ['html_inline', 'html_block']) md.renderer.rules[type] = (tokens, index, options, env) => {
       const content = tokens[index].content;
+      if (env.relativePath === 'observatory.md' && content.trim() === '<EvolutionObservatory />') return content;
       if (env.relativePath === 'status.md') return content;
       return content.replace(/<!--[\s\S]*?-->|<\/?([a-z][\w-]*)(?=[\s>/])/gi,
         (match, tag) => !tag || htmlTags.has(tag.toLowerCase()) ? match : '&lt;' + match.slice(1));
