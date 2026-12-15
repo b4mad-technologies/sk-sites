@@ -48,3 +48,14 @@
   </svg>
   <figcaption><span class="legend-square" aria-hidden="true"></span>Gold marks a full energy reserve. Shape and scale are illustrative.</figcaption>
 </figure>
+
+<style>
+.pool-plate { margin: 0; background: #101f30; display: flex; flex-direction: column; }
+.plate-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 24px; color: #c9c2ad; border-bottom: 1px solid #40545a; font-size: .85rem; }
+.plate-heading .sk-label { font-size: .65rem; }
+.pool-art { width: 100%; height: auto; flex: 1; min-height: 300px; }
+figcaption { padding: 16px 24px; font-size: .72rem; color: #c9c2ad; display: flex; align-items: baseline; gap: 10px; }
+.legend-square { display: inline-block; flex-shrink: 0; width: 8px; height: 8px; background: var(--primary); }
+@media(max-width:1000px){.pool-art{min-height:280px}}
+@media(max-width:720px){.pool-art{min-height:0}.plate-heading{padding:16px}figcaption{padding:16px;font-size:.7rem}}
+</style>

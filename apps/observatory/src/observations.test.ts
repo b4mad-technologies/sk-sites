@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { freshness, parseSnapshot, watchSnapshots, type LocalState } from './observations';
+import { firstLife, parseSnapshot } from './scenarios/first-life';
+import { freshness } from './scenario';
+import { watchSnapshots, type LocalState } from './transport';
 
 const now = Date.parse('2026-12-15T21:59:03.123Z');
 const valid = { schema: 1, observedAt: new Date(now).toISOString(), actors: 1, places: 1, energy: 1 };
@@ -39,16 +41,16 @@ describe('local read lifecycle', () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(valid))
       .mockRejectedValueOnce(new Error('offline'))
       .mockResolvedValueOnce(response({ ...valid, energy: 0, observedAt: new Date(now + 30_000).toISOString() }));
-    const stop = watchSnapshots(state => states.push(state), fetcher);
+    const stop = watchSnapshots(firstLife.parseCapture, state => states.push(state), fetcher);
     await vi.advanceTimersByTimeAsync(0);
-    expect(states.at(-1)).toEqual({ availability: 'ready', snapshot: valid });
+    expect(states.at(-1)).toEqual({ availability: 'ready', snapshot: firstLife.parseCapture(valid, now) });
     expect(fetcher).toHaveBeenCalledWith('/observations/latest.json', expect.objectContaining({ method: 'GET', cache: 'no-store', credentials: 'omit', redirect: 'error' }));
     await vi.advanceTimersByTimeAsync(14_999);
     expect(fetcher).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
-    expect(states.at(-1)).toEqual({ availability: 'unavailable', snapshot: valid });
+    expect(states.at(-1)).toEqual({ availability: 'unavailable', snapshot: firstLife.parseCapture(valid, now) });
     await vi.advanceTimersByTimeAsync(15_000);
-    expect(states.at(-1)?.snapshot?.energy).toBe(0);
+    expect(states.at(-1)?.snapshot?.values.find(value => value.id === 'energy')?.value).toBe(0);
     expect(states.at(-1)?.availability).toBe('ready');
     stop();
     await vi.advanceTimersByTimeAsync(60_000);
@@ -59,7 +61,7 @@ describe('local read lifecycle', () => {
     let resolve!: (value: Response) => void;
     const fetcher = vi.fn<typeof fetch>(() => new Promise(done => { resolve = done; }));
     const update = vi.fn();
-    const stop = watchSnapshots(update, fetcher);
+    const stop = watchSnapshots(firstLife.parseCapture, update, fetcher);
     await vi.advanceTimersByTimeAsync(45_000);
     expect(fetcher).toHaveBeenCalledTimes(1);
     stop();
@@ -74,17 +76,17 @@ describe('local read lifecycle', () => {
       options!.signal!.addEventListener('abort', () => reject(new Error('aborted')));
     })).mockResolvedValue(response(valid));
     const update = vi.fn();
-    const stop = watchSnapshots(update, fetcher);
+    const stop = watchSnapshots(firstLife.parseCapture, update, fetcher);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(update).toHaveBeenLastCalledWith({ snapshot: null, availability: 'unavailable' });
     await vi.advanceTimersByTimeAsync(5_000);
-    expect(update).toHaveBeenLastCalledWith({ snapshot: valid, availability: 'ready' });
+    expect(update).toHaveBeenLastCalledWith({ snapshot: firstLife.parseCapture(valid, now), availability: 'ready' });
     stop();
   });
   it.each([response({ ...valid, secret: 'refused' }), { ok: false }, { ok: true, json: async () => { throw new Error('not json'); } }])('refuses malformed or unsuccessful responses', async bad => {
     vi.useFakeTimers(); vi.setSystemTime(now);
     const update = vi.fn();
-    const stop = watchSnapshots(update, vi.fn<typeof fetch>().mockResolvedValue(bad as Response));
+    const stop = watchSnapshots(firstLife.parseCapture, update, vi.fn<typeof fetch>().mockResolvedValue(bad as Response));
     await vi.advanceTimersByTimeAsync(0);
     expect(update).toHaveBeenLastCalledWith({ snapshot: null, availability: 'unavailable' });
     stop();

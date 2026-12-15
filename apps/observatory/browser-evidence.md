@@ -1,6 +1,6 @@
 ---
 title: "Observatory browser evidence"
-summary: "Responsive and dynamic-state review of the local First Life viewer using synthetic snapshots."
+summary: "Responsive and dynamic-state review of the reusable local viewer with First Life and synthetic weather adapters."
 kind: record
 audience: [maintainer]
 quality: unverified
@@ -10,8 +10,9 @@ tags: [observatory, testing, accessibility]
 # Observatory browser evidence
 
 Reviewed on 2026-12-15 in isolated headless Chrome 158.0.8127.36 through
-agent-browser, against the local Vite application. All local snapshots used
-synthetic fixtures; no world or capture bridge was contacted.
+agent-browser, against the local Vite application. Browser snapshots used
+synthetic fetch fixtures; no world or production capture source was contacted.
+A separate component integration test uses a real isolated loopback bridge.
 
 ## Recorded replay
 
@@ -34,7 +35,7 @@ pool and cell. SVG title and description expose the illustrated meaning to
 assistive technology; the numerical readout remains ordinary text.
 
 Reduced-motion emulation reports the preference active and button transitions
-at zero seconds. Embedded axe-core 4.12.1 found zero violations (40 passing
+at zero seconds. Embedded axe-core 4.12.1 found zero violations (43 passing
 checks), with one incomplete contrast rule for woven controls, SVG text and
 decorative arrows. Manual flat-color checks give 7.63:1 for the primary control,
 14.19:1 for secondary control text, 5.05:1 for the SVG label against the brightest
@@ -59,6 +60,34 @@ fake time for the exact 90-second and five-second boundaries, independent aging,
 request deadlines, nonoverlap and cancellation. The browser review covers
 visible state and interaction; it is not a screen-reader certification or an
 end-to-end test of the separate capture bridge.
+
+## Independent scenario
+
+The scenario picker switches the same viewer to **Weather station**, which is
+visibly labelled **Synthetic fixture**. At 320 pixels the document remains 320
+pixels wide. The readout shows 18.5 °C and 2.4 mm, with no timeline, pool, cell
+or energy content. The picker retains its accessible name at narrow widths.
+
+![Synthetic weather at desktop width](evidence/weather-desktop.png)
+
+![Synthetic weather at mobile width](evidence/weather-mobile.png)
+
+Browser fixtures exercise weather **Fresh → Last known → Fresh**, preserving
+the exact capture time during the failed check, and **Stale** for an old capture.
+Switching from pending weather data to First Life aborts its signal, restores
+focus to the scenario picker and shows **Recorded**. Resolving the old weather
+response afterwards leaves First Life selected, with no weather units leaking
+into its readout. Weather's axe audit has zero violations, 40 passing checks and
+one incomplete contrast rule for the woven button.
+
+The component integration test injects the strict weather validator into the
+same bridge implementation, on an ephemeral loopback port and the same exact
+HTTP path. A real HTTP response reaches the mounted generic viewer, displays
+the configured labels and units and becomes **Fresh**. Extra fields and future
+captures return 503. Default bridge tests still reject weather data and retain
+the original strict First Life wire compatibility. Tests also mount a scenario
+with neither replay nor an offline frame: disconnected viewing shows
+**Unavailable** and no values. No fallback values are invented.
 
 Static production preview, started with `OBSERVATORY_LOCAL=1`, still shows only
 recorded replay, with no local-view button and zero snapshot requests.

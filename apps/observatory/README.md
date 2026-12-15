@@ -1,19 +1,29 @@
 ---
-title: "Local First Life Observatory"
-summary: "Run the standalone field journal and its optional same-origin snapshot preview."
+title: "Local Spellkave Observatory"
+summary: "Run the standalone scenario viewer and its optional same-origin snapshot preview."
 kind: guide
 audience: [developer]
 quality: unverified
 tags: [observatory, first-life, local-preview]
 ---
 
-# First Life Observatory
+# Local Observatory
 
-A standalone, local Svelte 5 / Vite field journal. The default view replays the
-five reviewed moments in [first-life.json](../../observations/first-life.json).
-It uses shared Spellkave tokens and buttons, with an original inline SVG pool.
-Water marks, cell shape, position and scale are illustrative. No additional
-creatures or activity are inferred from the counts.
+A standalone, local Svelte 5 / Vite observation viewer, using shared Spellkave
+tokens and buttons. A scenario supplies labelled values with optional units,
+validation, and optional replay, offline fallback, narrative and illustration.
+The shell handles source selection, capture freshness, failures and last known
+values. It does not interpret scenario-specific fields.
+
+The scenario picker includes:
+
+- **First Life**: five reviewed moments from
+  [first-life.json](../../observations/first-life.json), an original inline SVG
+  pool, narrative, and a binary energy reserve. Water marks, shape, position and
+  scale are illustrative. No additional creatures or activity are inferred.
+- **Weather station**: a visibly synthetic fixture with temperature in °C and
+  rainfall in mm, without a timeline, cell or energy. It demonstrates the same
+  viewer with different fields. It is not a real weather service.
 
 ## Run locally
 
@@ -24,10 +34,10 @@ pnpm install --frozen-lockfile
 pnpm --filter @spellkave/observatory dev
 ```
 
-Open the loopback URL printed by Vite. Select any of the five moments with a
-pointer or keyboard. Replay needs no observation endpoint and works offline
-after the application has loaded. There is no service worker or offline
-installation requirement.
+Open the printed loopback URL. Replay and fixtures need no observation endpoint.
+They work offline after the app loads; no service worker is installed. A scenario
+with neither a recording nor an offline frame displays **Unavailable**, with no
+invented values.
 
 To enable the optional local preview, start an authorized local capture bridge
 separately, then explicitly opt in when starting Vite:
@@ -36,52 +46,80 @@ separately, then explicitly opt in when starting Vite:
 OBSERVATORY_LOCAL=1 pnpm --filter @spellkave/observatory dev
 ```
 
-Select **View local snapshots** to begin reading. Merely enabling the development
-option does not request observations. Selecting a timeline moment or **Recorded
-replay** stops reads and returns to the reviewed record.
+Select **View local snapshots** to begin reading. The environment option alone
+makes no requests. Selecting offline view or a timeline moment stops reads.
+Changing scenarios aborts pending requests, ignores late responses and resets
+the view. Local captures are never stored in browser storage.
 
 Only this exact same-origin development path is proxied:
 `GET /observations/latest.json` → `http://127.0.0.1:4391/observations/latest.json`.
-The setting must be the exact shell value `1`; it is read in Vite config, not
-exposed as an environment variable in the browser. The server binds to loopback
-and disables CORS. Other paths, suffixes and query strings do not match the
-proxy. Build and static preview always disable local viewing and proxying,
-even with the opt-in set. No tokens or direct world connections enter this app.
+The setting must be the exact shell value `1`; Vite config reads it. Both dev
+and preview bind to loopback with CORS disabled. Other paths, suffixes and query
+strings do not match. Build and static preview disable local viewing and the
+proxy even with opt-in set. No browser token, world connection, configurable
+upstream or new public SDK operation is introduced.
 
-## Internal preview contract
+## Scenario boundaries
 
-The endpoint returns one JSON object with exactly these five fields:
+[scenario.ts](src/scenario.ts) defines `Scenario`, `Frame`, `Capture` and
+`LabelledValue`. [Viewer.svelte](src/Viewer.svelte) consumes this interface;
+[App.svelte](src/App.svelte) selects from the fixed local adapter registry and
+keys each viewer mount by adapter identity. A scenario parser validates raw
+captures and projects only allowed values. The renderer never enumerates raw
+payload fields.
+
+[The First Life adapter](src/scenarios/first-life.ts) owns the legacy feed
+parser, reviewed history and narrative. Its local components own the pool and
+binary reserve display. [The weather adapter](src/scenarios/weather.ts) owns
+its strict synthetic schema, projection, units and optional offline fixture.
+Neither adapter chooses a URL or upstream.
+
+The bridge accepts a trusted local `validateRecord` function when instantiated
+as a module. It retains bounded framing, canonical capture times, monotonic
+captures, age limits and the fixed HTTP route. Its CLI always uses the strict
+[First Life validator](../../scripts/observatory/first-life.mjs). No HTTP,
+environment or CLI option can inject a validator or select an upstream. Tests
+inject the weather validator into an isolated loopback bridge; the ordinary CLI
+is not a weather producer. Wrong-scenario data is refused, not reinterpreted.
+
+## Internal preview contracts
+
+The default First Life wire response remains exactly:
 
 ```json
 {"schema":1,"observedAt":"2026-12-15T21:59:03.123Z","actors":1,"places":1,"energy":1}
 ```
 
-This is an internal preview agreement, not a public SDK operation. `observedAt`
-is the capture time, a canonical UTC ISO timestamp with milliseconds, and never
-the request time. Actors and places must be positive safe integers; energy is
-`0` or `1`. Unknown fields, malformed JSON, unsuccessful responses, redirects,
-noncanonical dates and captures more than five seconds in the future are refused.
+Actors and places are positive safe integers; energy is `0` or `1`. The separate
+synthetic weather contract, used only with its locally injected validator, is:
 
-The viewer checks every 15 seconds, skips a check while a request is pending,
-and aborts requests after 10 seconds. Leaving local viewing aborts pending work
-and ignores late responses. No observations are persisted in browser storage.
+```json
+{"schema":1,"observedAt":"2026-12-15T21:59:03.123Z","temperatureC":18.5,"rainfallMm":2.4}
+```
+
+Weather values must be finite numbers, temperature between −90 and 60 °C and
+rainfall between 0 and 2000 mm. Both schemas refuse extra/missing fields.
+`observedAt` is the canonical UTC ISO capture time with milliseconds, never the
+request time. Captures over five seconds in the future are invalid.
+
+The viewer checks every 15 seconds, skips pending requests and aborts a request
+after 10 seconds. Leaving local viewing or switching scenarios cancels the
+request and fences late results. The source states are:
 
 | State | Meaning |
 | --- | --- |
-| Recorded | One of the five reviewed moments, labelled with its recorded date. |
-| Connecting | First local check is pending; the selected recording remains labelled. |
+| Recorded | A scenario's reviewed replay moment, with its recorded date. |
+| Offline | A scenario's explicitly labelled offline fixture. |
+| Connecting | First local check is pending; any fallback remains labelled. |
 | Fresh | A valid local capture is at most 90 seconds old. |
-| Stale | A valid capture is more than 90 seconds old, even if requests still succeed. |
-| Unavailable | No valid local capture is available; a labelled recording is shown. |
-| Last known | A check failed after a valid capture. That capture remains visible with its original time and age, including a stale label when applicable. |
+| Stale | A held valid capture is more than 90 seconds old. |
+| Unavailable | No valid capture is available; show a labelled fallback if one exists. |
+| Last known | A check failed after a valid capture. Retain its original time and age, including a stale label after 90 seconds. |
 
-Age updates independently of fetch success. A later valid capture recovers
-automatically. The local payload has no event or identity information, so the
-viewer does not invent a timeline event or imply continuous world activity.
-The bridge returns HTTP 503 with `{"error":"stale"}` or
-`{"error":"unavailable"}` when it cannot supply a valid current capture.
-Neither error body replaces the viewer's last valid capture; its original age
-continues to show, including the stale label after 90 seconds.
+Age updates independently of fetch success. HTTP 503 with `{"error":"stale"}`
+or `{"error":"unavailable"}` never replaces a held valid capture. A later valid
+capture recovers automatically. Malformed JSON, redirects, unsuccessful
+responses and invalid scenario payloads are refused without displaying raw data.
 
 ## Verify
 
@@ -91,15 +129,13 @@ pnpm --filter @spellkave/observatory test
 pnpm --filter @spellkave/observatory build
 ```
 
-The test command also runs the separate local bridge's Node tests so the
-workspace's existing recursive test gate discovers them. Viewer tests exercise
-all five moments, opt-in and build/preview boundaries, exact
-proxy matching, the contract, freshness thresholds, failures, recovery,
-nonoverlapping requests, cancellation and late-response fencing. Browser review
-should include a wide and narrow viewport, keyboard focus, reduced motion,
-recorded replay, and local fresh/stale/unavailable/last-known transitions using
-synthetic fixtures only. See [browser evidence](browser-evidence.md).
+The app test command includes the bridge's Node tests in the existing recursive
+workspace gate. Tests cover both strict schemas, real isolated bridge-to-viewer
+weather integration, optional replay and empty offline state, scenario switches
+and late-response fencing, freshness, failures, recovery, deadlines, request
+nonoverlap, the opt-in boundary and exact proxy matching. See
+[browser evidence](browser-evidence.md) for responsive and keyboard review.
 
-The package is private and is absent from the npm pack allowlist. It has no
-publish, deploy or domain configuration. The public VitePress Observatory and
-its deployment are separate and unchanged.
+The package is private and absent from the npm pack allowlist. It has no publish,
+deploy or domain configuration. The public VitePress Observatory and deployment
+are separate and unchanged.

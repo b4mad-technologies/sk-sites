@@ -2,7 +2,7 @@
   "name": "@spellkave/observatory",
   "version": "0.0.0",
   "private": true,
-  "description": "Standalone local First Life observation viewer.",
+  "description": "Standalone local observation viewer with scenario adapters.",
   "type": "module",
   "scripts": {
     "dev": "vite",

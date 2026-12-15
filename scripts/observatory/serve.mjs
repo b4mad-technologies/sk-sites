@@ -1,23 +1,17 @@
 import { createServer } from 'node:http';
 import { pathToFileURL } from 'node:url';
+import { validateFirstLife } from './first-life.mjs';
 
 export const PATH = '/observations/latest.json';
 export const MAX_LINE_BYTES = 1024;
 export const MAX_AGE_MS = 90_000;
 export const MAX_FUTURE_MS = 5_000;
 
-function parseObservation(bytes, now, watermark) {
-  const record = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
-  if (!record || Array.isArray(record)
-    || Object.keys(record).sort().join() !== 'actors,energy,observedAt,places,schema'
-    || record.schema !== 1
-    || !Number.isSafeInteger(record.actors) || record.actors < 1
-    || !Number.isSafeInteger(record.places) || record.places < 1
-    || (record.energy !== 0 && record.energy !== 1)
-    || typeof record.observedAt !== 'string'
-    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(record.observedAt)) {
-    throw Error('Invalid observation');
-  }
+function parseObservation(bytes, now, watermark, validateRecord) {
+  const raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  const record = validateRecord(raw);
+  if (!record || record.schema !== 1 || typeof record.observedAt !== 'string'
+    || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(record.observedAt)) throw Error('Invalid capture');
   const captured = Date.parse(record.observedAt);
   if (!Number.isFinite(captured) || new Date(captured).toISOString() !== record.observedAt
     || captured > now + MAX_FUTURE_MS || captured < watermark) {
@@ -26,14 +20,17 @@ function parseObservation(bytes, now, watermark) {
   return { record, captured };
 }
 
-// Internal preview bridge. Input is already sanitized NDJSON, never CLI output.
+// Internal preview bridge. A trusted local caller may inject an allowlisted scenario
+// validator; the CLI always uses validateFirstLife. No HTTP, environment or CLI
+// option can select a validator or an upstream.
+// Input is already sanitized NDJSON, never CLI output.
 // Example: producer | node scripts/observatory/serve.mjs
 // No collector, credentials, URL options, replay conversion or browser state lives here.
 // A successful GET is exactly the capture object. 503 {error:'stale'} or
 // {error:'unavailable'} lets a viewer retain and label its own last known value.
 // EOF completes the final line; the last capture then ages normally. Input errors
 // invalidate it. A later valid line can recover, but cannot regress the watermark.
-export function createBridge({ input, now = Date.now }) {
+export function createBridge({ input, now = Date.now, validateRecord = validateFirstLife }) {
   let latest;
   let watermark = -Infinity;
   let pending = Buffer.alloc(0);
@@ -45,7 +42,7 @@ export function createBridge({ input, now = Date.now }) {
 
   function accept(line) {
     try {
-      const { record, captured } = parseObservation(line, now(), watermark);
+      const { record, captured } = parseObservation(line, now(), watermark, validateRecord);
       latest = { record, captured };
       watermark = captured;
     } catch {
@@ -122,8 +119,8 @@ export function createBridge({ input, now = Date.now }) {
 }
 
 // Port 0 is available to offline tests; the CLI always uses 127.0.0.1:4391.
-export function listenBridge({ input, now = Date.now, port = 4391 }) {
-  const server = createBridge({ input, now });
+export function listenBridge({ input, now = Date.now, port = 4391, validateRecord = validateFirstLife }) {
+  const server = createBridge({ input, now, validateRecord });
   server.listen(port, '127.0.0.1');
   return server;
 }

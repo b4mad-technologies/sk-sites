@@ -125,6 +125,7 @@ const invalidRecords = [
   observation({ observedAt: 'not a date' }), observation({ observedAt: captured }),
   observation({ extra: 'untrusted text' }),
   { ok: true, details: { items: [] } },
+  { schema: 1, observedAt: new Date(captured).toISOString(), temperatureC: 18.5, rainfallMm: 2.4 },
   { date: '2026-12-15', event: 'survey', actors: 1, places: 1, energy: 1 },
   ...Object.keys(observation()).map(key => {
     const record = observation();
