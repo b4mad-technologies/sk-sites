@@ -75,3 +75,18 @@ it('labels unavailable data and its recorded fallback, then recovers', async () 
   expect(screen.getByText('Fresh', { exact: true })).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Local readout' })).toBeTruthy();
 });
+
+it('keeps the original capture and stale age when the bridge returns 503 stale', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(now);
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(snapshot)).mockResolvedValue({
+    ok: false, status: 503, json: async () => ({ error: 'stale' }),
+  } as Response);
+  vi.stubGlobal('fetch', fetcher);
+  render(App, { localEnabled: true });
+  await fireEvent.click(screen.getByRole('button', { name: 'View local snapshots' }));
+  await vi.advanceTimersByTimeAsync(91_000);
+  expect(screen.getByText('Last known', { exact: true })).toBeTruthy();
+  expect(screen.getByText(`Captured ${snapshot.observedAt}`)).toBeTruthy();
+  expect(screen.getByText('Capture age: 1m 31s ago · stale')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Local readout' })).toBeTruthy();
+});

@@ -78,6 +78,10 @@ and ignores late responses. No observations are persisted in browser storage.
 Age updates independently of fetch success. A later valid capture recovers
 automatically. The local payload has no event or identity information, so the
 viewer does not invent a timeline event or imply continuous world activity.
+The bridge returns HTTP 503 with `{"error":"stale"}` or
+`{"error":"unavailable"}` when it cannot supply a valid current capture.
+Neither error body replaces the viewer's last valid capture; its original age
+continues to show, including the stale label after 90 seconds.
 
 ## Verify
 
@@ -87,7 +91,9 @@ pnpm --filter @spellkave/observatory test
 pnpm --filter @spellkave/observatory build
 ```
 
-Tests exercise all five moments, opt-in and build/preview boundaries, exact
+The test command also runs the separate local bridge's Node tests so the
+workspace's existing recursive test gate discovers them. Viewer tests exercise
+all five moments, opt-in and build/preview boundaries, exact
 proxy matching, the contract, freshness thresholds, failures, recovery,
 nonoverlapping requests, cancellation and late-response fencing. Browser review
 should include a wide and narrow viewport, keyboard focus, reduced motion,
