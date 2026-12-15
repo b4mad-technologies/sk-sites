@@ -11,6 +11,29 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-15 Why the invisible cell was hard to diagnose
+
+After [the cell disappeared](https://sites.docs.spellkave.com/devlog#2026-12-15-where-did-the-cell-go), an AI agent tried the docs search a new author might use. We ran these queries against the same installed version of Spellkave, CLI 0.7.1.
+
+| Search with `sk docs --query` | First result |
+| --- | --- |
+| `"playable character"` | Discovering playable seats |
+| `"player sees nothing"` | From an empty world to DM and player agents |
+| `"empty scene"` | Your first place with AUTHOR tools |
+
+The first search finds the rule for offering a character to players. Neither symptom search put a guide to diagnosing an empty scene in the first five results. This is a replay. We can't reconstruct every search the original author made.
+
+**Two details got lost in the world file.** The cell needed [a tag to offer a seat](https://github.com/b4mad-technologies/sk-content/pull/16). It also needed [a starting position](https://github.com/b4mad-technologies/sk-content/pull/17) for the player to see the pool. The [first place tutorial](https://sdk.docs.spellkave.com/packages/spellkave-author-tools/docs/first-place) uses a placement tool that writes the position for you. We wrote the file by hand. We set the cell’s location but omitted the separate position the player’s view uses.
+
+**One SDK bug made the diagnosis harder.** When the live query had no way to read actors, it could return an empty list. We reproduced that with one actor present. [The fix](https://github.com/b4mad-technologies/sk-sdk/pull/331) reports an unavailable reader. [A second change](https://github.com/b4mad-technologies/sk-sdk/pull/333) lets the SDK count actors when it can match them reliably. Neither change puts a character in the pool.
+
+If you get stuck here, start with what the player can do.
+
+- **No character to choose?** Run `sk docs playable-seats`. Check the body for `srd.player_character`. A tag alone cannot tell you whether another player already holds the seat.
+- **You control the character but see nothing?** Run `sk help place`. In a hand-written file, check that the actor has an `actor_spatial_locations` row pointing to the same place as its body. Then check the scene as that player.
+
+Our first test asked whether the cell could eat. It let us skip the player's first problem, finding the cell. Our next docs test starts with just the symptom. Can a fresh agent find the right guide, tell a missing seat from a missing position, and check the result as a player without being told which field to look for?
+
 ## 2026-12-15 Where did the cell go?
 
 Our world has one pool and one cell. How many places could it possibly hide?
