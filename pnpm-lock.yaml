@@ -91,6 +91,46 @@ importers:
         specifier: ^4.73.0
         version: 4.168.0(@types/node@24.19.4)(vitest@3.2.7(@types/debug@4.1.13)(@types/node@24.19.4)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
 
+  apps/observatory:
+    dependencies:
+      '@spellkave/ui':
+        specifier: workspace:*
+        version: link:../../packages/spellkave-ui
+      svelte:
+        specifier: ^5.46.4
+        version: 5.59.1
+    devDependencies:
+      '@sveltejs/vite-plugin-svelte':
+        specifier: ^7.1.2
+        version: 7.3.2(svelte@5.59.1)(vite@8.2.6(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@tailwindcss/vite':
+        specifier: ^4.3.2
+        version: 4.3.5(vite@8.2.6(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@testing-library/svelte':
+        specifier: ^5.4.2
+        version: 5.4.2(svelte@5.59.1)(vite@8.2.6(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))(vitest@3.2.7(@types/debug@4.1.13)(@types/node@24.19.4)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^24.12.4
+        version: 24.19.4
+      jsdom:
+        specifier: ^26.1.0
+        version: 26.1.0
+      svelte-check:
+        specifier: ^4.7.1
+        version: 4.7.8(picomatch@4.0.7)(svelte@5.59.1)(typescript@5.9.3)
+      tailwindcss:
+        specifier: ^4.3.2
+        version: 4.3.5
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vite:
+        specifier: ~8.2.4
+        version: 8.2.6(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vitest:
+        specifier: ^3.2.6
+        version: 3.2.7(@types/debug@4.1.13)(@types/node@24.19.4)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(tsx@4.23.15)(yaml@2.9.1)
+
   apps/ui-lab:
     dependencies:
       '@fontsource-variable/newsreader':

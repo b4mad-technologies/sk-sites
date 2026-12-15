@@ -13,6 +13,8 @@
     "Status"
   ],
   "rules": [
+    { "path": "apps/observatory/README.md", "group": "Guides" },
+    { "path": "apps/observatory/browser-evidence.md", "group": "Maintainers" },
     { "path": "observatory.md", "group": "Start here" },
     { "path": "devlog.md", "group": "Start here" },
     {

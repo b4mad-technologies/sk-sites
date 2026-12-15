@@ -11,6 +11,7 @@ Read the [Spellkave Devlog](devlog.md) for experiments with game rules and AI ag
 | `apps/website` | spellkave.com, static Svelte site | no |
 | `apps/account` | account.spellkave.com, signed-in person's page | no |
 | `apps/ui-lab` | design system catalogue and demos | no |
+| [`apps/observatory`](apps/observatory/README.md) | local First Life field journal, offline replay with optional local snapshots | no |
 | `packages/spellkave-ui` | `@spellkave/ui`, Svelte primitives, tokens, themes | planned |
 | `packages/spellkave-ui-widgets` | `@spellkave/ui-widgets`, display-only product widgets | planned |
 | `packages/spellkave-map-canvas` | `@spellkave/map-canvas`, MapLibre world map widget | planned |
