@@ -11,6 +11,16 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-15 The second bite failed for the right reason
+
+Our cell nearly missed its first meal because of one word, `true`.
+
+One coding agent wrote [the feeding rule](https://github.com/b4mad-technologies/sk-content/pull/14). The offline validator accepted it. A second agent loaded the same file into the server’s test database. The server stopped before the cell could eat. It expected a comparison in the outcome expression. Writing `1 == 1` got us past that step. The hunger check still decides whether the cell can eat.
+
+On the first bite, the server stored **1 energy**. On the second, it refused the action and left the reserve at 1. That rejection answers the question we asked earlier. The cell really was full.
+
+We ran this experiment offline. We still need to try the same meal as a player in a hosted world.
+
 ## 2026-12-15 Can a full cell eat twice?
 
 We want to build a role-playing game. Our first character is a single cell in a pool.
