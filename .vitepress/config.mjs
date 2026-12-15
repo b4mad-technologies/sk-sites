@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { buildInfo, createCorpus, docsConfig, readGit, writeCorpus } from '@spellkave/docs-theme/build';
-import { inventory, linkTarget, repository, root, route, slug } from '../scripts/lib/docs-site.mjs';
+import { devlogFeed, inventory, linkTarget, repository, root, route, slug } from '../scripts/lib/docs-site.mjs';
 
 const { config, pages } = inventory();
 const build = buildInfo(root);
@@ -47,8 +47,10 @@ const shared = docsConfig({ root, site: 'sites', name: 'Sites', isPublic: true, 
     checks: existsSync(checksFile) ? JSON.parse(readFileSync(checksFile, 'utf8')) : 'Not available: run pnpm docs:build.' } });
 
 export default {
-  ...shared, srcDir, outDir: join(root, '.vitepress/dist'), cacheDir: join(root, '.vitepress/cache'),
-  themeConfig: { ...shared.themeConfig, nav: [{ text: 'Start here', link: '/' }, ...shared.themeConfig.nav], search: { provider: 'local' } },
+  ...shared,
+  head: [...(shared.head ?? []), ['link', { rel: 'alternate', type: 'application/rss+xml', title: 'Spellkave Devlog', href: '/devlog.xml' }]],
+  srcDir, outDir: join(root, '.vitepress/dist'), cacheDir: join(root, '.vitepress/cache'),
+  themeConfig: { ...shared.themeConfig, nav: [{ text: 'Start here', link: '/' }, { text: 'Devlog', link: '/devlog' }, ...shared.themeConfig.nav], search: { provider: 'local' } },
   markdown: { anchor: { slugify: slug }, config(md) {
     md.core.ruler.push('source-links', (state) => {
       const from = sourceByTarget.get(state.env.relativePath);
@@ -77,5 +79,9 @@ export default {
       return inline(tokens, index, ...args);
     };
   } },
-  buildEnd({ outDir }) { writeCorpus({ root, outDir, corpus }); },
+  buildEnd({ outDir }) {
+    writeCorpus({ root, outDir, corpus });
+    const page = pages.find(({ source }) => source === 'devlog.md');
+    writeFileSync(join(outDir, 'devlog.xml'), devlogFeed(page.text));
+  },
 };

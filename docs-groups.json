@@ -13,6 +13,7 @@
     "Status"
   ],
   "rules": [
+    { "path": "devlog.md", "group": "Start here" },
     {
       "path": "AGENTS.md",
       "group": "Maintainers"

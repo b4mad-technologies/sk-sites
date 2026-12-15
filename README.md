@@ -4,6 +4,8 @@ The Spellkave web apps and the design system they share: the public website,
 the account page, the ui-lab component catalogue, and the Svelte packages
 behind them.
 
+Read the [Spellkave Devlog](devlog.md) for experiments with game rules and AI agents.
+
 | Path | What it is | npm |
 | --- | --- | --- |
 | `apps/website` | spellkave.com, static Svelte site | no |
