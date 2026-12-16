@@ -3,6 +3,7 @@
   import first from '../world/first-cell.toml?raw';
   import { readWorld, format, type Entry } from '../world/model';
   import './mock.css';
+  import { documentationVersions } from '../observer/documentation';
 
   const world = readWorld(first);
   const groups = [
@@ -147,7 +148,7 @@
   <div class="mock-footer"><span>Layoutstudie · First Cell von Spellkave contributors</span><span>Manifest → Zusammenhang → Regeln → Datensätze → Erklärung</span></div>
   {#if help}
     <section class="mock-docs" aria-label="Dokumentation"><div class="mock-docs-heading"><div><p class="mock-label">Nachschlagen, ohne den Zusammenhang zu verlieren</p><h2 tabindex="-1" bind:this={helpHeading}>Bedeutung & Dokumentation</h2></div><button onclick={closeHelp}>Schließen ×</button></div>
-      <p class="mock-caption">Package-Referenz, unabhängig von der Weltquelle. Guides: author-tools 0.3.0 · Tabellen: bindings 4.3.0. Versionsgleichheit ist im Mock noch nicht hergestellt.</p>
+      <p class="mock-caption">Package reference, independent of world state. Guides: {documentationVersions.authorTools} · Manifest: {documentationVersions.worldManifest} · API: {documentationVersions.bindings}.</p>
       {#if docsError}<p role="alert">Dokumentation konnte nicht geladen werden.</p><button onclick={explain}>Erneut versuchen</button>{:else if !docs}<p role="status">Package-Dokumentation wird geladen …</p>{:else}
         <div class="mock-docs-grid"><div><h3>Guides & Begriffe</h3><label>Dokumentation durchsuchen<input type="search" bind:value={docsQuery}/></label>{#each guideHits as hit}<button class="mock-doc-hit" onclick={() => guideId = hit.item.id}><strong>{hit.item.title}</strong><small>{hit.item.summary}</small></button>{:else}<p>Keine passenden Guides in dieser Package-Version.</p>{/each}</div><article>{#if guide}<button onclick={() => guideId = ""}>← Zur Tabellenreferenz</button><span class="mock-label">Guide aus dem Package</span><h3>{guide.title}</h3><div class="mock-doc-body">{guide.body}</div>{:else}<span class="mock-label">Technische Grundlage / {tableId}</span><h3>{table?.summary ?? 'Keine Tabellenzuordnung im Mock'}</h3><div class="mock-doc-body">{table?.description ?? 'Für diesen Manifest-Eintrag ist noch keine Zuordnung zur Laufzeitreferenz hinterlegt.'}</div><p class="mock-caption">Originaldokumentation aus @spellkave/bindings. Passende Guides lassen sich über die Suche öffnen.</p>{/if}</article></div>
       {/if}

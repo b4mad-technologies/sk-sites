@@ -61,9 +61,11 @@ injected. There is no app-owned guide body or copied table catalogue.
 Only an exact API reference supplied by a source selects a table explanation.
 Manifest kind names are not guessed into server table names.
 
-The currently installed author-tools/world-manifest release is 0.3.0; the
-bindings are 4.3.0. Their independent versions are disclosed in the reference
-panel. Documentation is not evidence that a running world supports a feature.
+The author-tools, world-manifest and world-client dependencies are pinned to
+SDK release 0.7.3; its bindings package is 4.3.0. The reference panel derives
+its declared package versions from the Observatory manifest rather than
+embedding version text. Documentation is not evidence that a running world
+supports a feature.
 Publication status is read through the package's documentation metadata API.
 Relative Markdown links are presented as text by the shared renderer; this
 surface currently uses the package search to navigate between guides.

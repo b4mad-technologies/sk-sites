@@ -19,6 +19,8 @@ labels and relationships; unknown records remain inspectable. Guides and
 API explanations come from package dependencies, and the spatial view
 consumes the existing map component instead of inventing terrain. The
 separate connection controller was reused without changing its transport.
+The reference and manifest packages now follow SDK release 0.7.3, and the
+reference panel derives its version labels from the app dependencies.
 
 The app build, Svelte checks and test suite passed. Browser checks used both
 the bundled example and an unrelated authored workshop with an unknown

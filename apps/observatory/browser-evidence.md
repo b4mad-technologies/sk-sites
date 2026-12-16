@@ -28,6 +28,14 @@ navigation remains in this surface. The map without gateway context shows an
 explicit empty state. A live map and hosted SDK access were not exercised.
 Connection lifecycle is covered by the reused controller tests.
 
+The production build was checked again after aligning author-tools and
+world-manifest with SDK 0.7.3. Its bundled WASM initialized, the independent
+workshop imported, and the reference caption displayed dependency-derived
+versions 0.7.3 / 0.7.3 / 4.3.0. Searching for “reading a world” returned
+“Reading a running world” from the installed corpus. At 390 pixels the
+document width remained 390 pixels. Website source and its lockfile importer
+were unchanged by this dependency alignment.
+
 The development-only earlier layout study remains available at `/?mock`.
 The following sections document the older replay components, not the current
 observer surface.

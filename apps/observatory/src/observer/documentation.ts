@@ -1,3 +1,11 @@
+import { dependencies } from '../../package.json';
+
+export const documentationVersions = {
+  authorTools: dependencies['@spellkave/author-tools'],
+  worldManifest: dependencies['@spellkave/world-manifest'],
+  bindings: dependencies['@spellkave/bindings'],
+};
+
 /** Package-owned prose and schema; this module owns no table catalogue or guide bodies. */
 export async function documentation() {
   const [guides, docs, schema] = await Promise.all([
