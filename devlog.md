@@ -11,6 +11,25 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-16 Two gardens, two public views
+
+A visitor could see Rose in the north garden and read its water level.
+Switching to the wider view revealed Iris in the south, but no water levels.
+The world chose the data for each view. Anyone could read the same data
+without logging in or claiming a character.
+
+Our AI agent built and tested this experiment against a disposable local
+world. It checked the browser at 390 pixels, switched regions and confirmed
+that disconnecting cleared the records. The local viewer now opens directly
+with the available views. We tested recovery on mobile and desktop without
+falling back to a sample file.
+
+Then we added an unfamiliar data type to a browser test response. We
+could search for a sample, open its record and read every nested value.
+Even the ID `9007199254740993` survived intact as a string. The SDK
+supplies the map references and the viewer can still show a record it
+has never seen before. The public site is unchanged.
+
 ## 2026-12-16 One cell, two records, no pin
 
 Our local visitor saw two instances. Had the cell already divided?

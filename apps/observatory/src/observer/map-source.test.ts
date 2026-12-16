@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import type { WorldFrame } from '../world/connection';
+import type { WorldFrame, SourceCoverage } from '../world/connection';
 import { indexWorld } from '../world/model';
 import { visiblePins } from './map-source';
 
@@ -7,7 +7,7 @@ test('only actors with a visible body reference and matching place can be pinned
   const world = indexWorld({ actors: [{ actor_id: 7, name: 'Guide' }] }, 'Canal', true);
   const known = { key: 'actors/7', actorId: '7', entityId: '9', placeKey: 'place_nodes/dock', placeNodeId: 'dock' };
   const frame: WorldFrame = {
-    world, clock: [], coverage: {} as WorldFrame['coverage'],
+    world, clock: [], coverage: {} as SourceCoverage,
     places: [{ key: 'place_nodes/dock', nodeId: 'dock', graphId: 'bay' }],
     actors: [known, { ...known, entityId: null }, { ...known, placeKey: null },
       { ...known, placeNodeId: 'different' }, { ...known, placeNodeId: null }],

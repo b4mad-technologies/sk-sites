@@ -1,32 +1,43 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
-import { tick } from 'svelte';
+import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
 import { afterEach, expect, test, vi } from 'vitest';
 import App from '../App.svelte';
-import { observeManifest, type Observation } from './source';
 
-vi.mock('./source', async (original) => ({
-  ...await original<typeof import('./source')>(), observeManifest: vi.fn(),
-}));
-afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); });
-const observation = (name: string): Observation => ({
-  name, origin: 'file', subjects: [], relations: [], collections: [], coverage: [], clock: [], partial: false,
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+function setup(db: string, fetcher = vi.fn()) {
+  vi.stubEnv('VITE_OBSERVER_URL', 'https://world.example');
+  vi.stubEnv('VITE_OBSERVER_DB', db);
+  vi.stubEnv('VITE_OBSERVER_PUBLIC_READERS', '1');
+  vi.stubGlobal('fetch', fetcher);
+  render(App);
+  return fetcher;
+}
+
+test('no target shows a configuration state without a file or a request', () => {
+  const fetcher = setup('');
+  expect(screen.getByText('No world configured')).toBeTruthy();
+  expect(screen.queryByText(/Bundled example|Open manifest|Return to file|Choose a source/)).toBeNull();
+  expect(document.querySelector('input[type=file]')).toBeNull();
+  expect(fetcher).not.toHaveBeenCalled();
 });
 
-test('an invalid newer import fences an older asynchronous import and retains the displayed source', async () => {
-  let complete!: (result: Observation) => void;
-  const pending = new Promise<Observation>(resolve => complete = resolve);
-  vi.mocked(observeManifest).mockImplementation(async (text) => text === 'pending' ? pending : observation('Existing source'));
-  const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
-  const { container } = render(App);
-  await screen.findByRole('heading', { name: 'Existing source', level: 1 });
-  const input = container.querySelector('input[type=file]')!;
-  await fireEvent.change(input, { target: { files: [{ size: 7, name: 'older.toml', text: async () => 'pending' }] } });
-  await waitFor(() => expect(observeManifest).toHaveBeenCalledWith('pending', 'older.toml'));
-  await fireEvent.change(input, { target: { files: [{ size: 2_000_001, name: 'oversized.toml' }] } });
-  expect(screen.getByRole('alert').textContent).toContain('previous source is retained');
-  complete(observation('Obsolete source'));
-  await pending; await Promise.resolve(); await tick();
-  expect(screen.getByRole('heading', { name: 'Existing source', level: 1 })).toBeTruthy();
-  expect(screen.queryByText('Obsolete source')).toBeNull();
-  expect(fetcher).not.toHaveBeenCalled();
+test('public discovery starts on mount and retries without a file fallback', async () => {
+  const fetcher = setup('garden', vi.fn().mockRejectedValueOnce(new Error('offline'))
+    .mockResolvedValueOnce(Response.json({ version: 1, readers: [] })));
+  await screen.findByText('World data is unavailable');
+  expect(screen.queryByText(/First Cell|Return to file|Choose a source/)).toBeNull();
+  await fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
+  await screen.findByText('No public views available');
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+
+test('a visitor chooses between published views before the first read', async () => {
+  const readers = ['north', 'south'].map(id => ({ id, name: 'Garden', graphs: [id], actors: true, states: [], clock: false }));
+  const fetcher = setup('garden', vi.fn().mockResolvedValueOnce(Response.json({ version: 1, readers }))
+    .mockRejectedValueOnce(new Error('offline')));
+  await screen.findByText('Choose a public view');
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await fireEvent.click(screen.getByRole('button', { name: /Garden · south/ }));
+  await screen.findByText('World data is unavailable');
+  expect(fetcher.mock.calls[1]?.[0]).toContain('?reader=south');
 });

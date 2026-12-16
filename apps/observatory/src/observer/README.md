@@ -16,39 +16,40 @@ It has no rule for energy, food, a cell, combat, or any other authored concept.
 English shell text describes navigation, source status and display controls;
 authored descriptions and identifiers are not translated or rewritten.
 
-## File boundary
-
-`source.ts` parses the selected TOML and asks
-`@spellkave/author-tools`'s `projectExplorationManifest` for its taxonomy,
-labels, descriptions, fields and relationships. Browser initialization and row
-identity maps come from `@spellkave/world-manifest/tooling-browser`.
-Bundled-source credit is separate input metadata rendered by the generic
-attribution footer. The application does not reproduce the SDK's semantic kind registry or join
-rules. Raw records are matched by the SDK's natural/storage identity maps and
-bundle identity. Unknown kinds and top-level manifest headers remain available
-under Records; arbitrary data is not forced into a known semantic category.
-Big integers remain exact in the raw record view. File size is bounded to 2 MB.
-Includes and dependencies are not resolved. A file describes authored state,
-not current runtime state, action eligibility or event history.
-
-The bundled example is a replaceable input file, not application logic. Open a
-different manifest to replace it. A failed import keeps the previous source.
-A newer source change fences an older asynchronous import.
-
 ## Live boundary
 
-The application consumes `createWorldConnection` from the independently
-implemented `world/connection.ts` controller. Its connection, coverage,
-projection and model files were taken unchanged from sk-sites main eb5dfed.
-The controller alone owns SDK subscriptions and transport lifecycle.
-The UI never calls reducers or gameplay tools. Construction does not connect.
+The default connection uses SDK subscriptions. The public reader mode uses
+the world module's public HTTP projection. The SDK indexes public frames. Subscriptions require an explicit Connect. Public discovery starts on mount.
 
-Live records do not pass through the file projector. This controller supplies
-received rows and explicit actor/place references, not an ExplorationSnapshot.
+### Local public reader candidate
+
+This mode requires the matching world-client candidate with the
+`publicReaders` export and the public reader route in the world module.
+The released 0.7.5 package does not include that export. For local testing,
+link the candidate world-client package into the app's dependencies after
+the frozen install. Keep the release pin until a compatible SDK ships.
+
+Set `VITE_OBSERVER_PUBLIC_READERS=1`, `VITE_OBSERVER_URL` (HTTPS origin or
+a development HTTP loopback origin) and `VITE_OBSERVER_DB` (database).
+The SDK discovers the public views on page load. One opens automatically.
+For several, select a view by name and ID. A successful empty catalogue
+is a closed world. No error falls back to a game connection.
+
+The viewer replaces the frame three seconds after each completed read.
+A switch, disconnect, timeout or failed read clears previously displayed
+records. Reconnect discovers the list again. Each scope may release
+different places, bodies, scalar state and clock rows. Everyone can
+request any listed scope. No token belongs in the site configuration.
+
+The SDK's `projectPublicFrame` provides public records, coverage, regions,
+positions and links. The app scales positions for display. Keep family names,
+identifier fields and relationships in the SDK. Newly returned families must
+be searchable as records with their full fields even before the SDK adds
+specialized presentation. Empty families appear in coverage.
 The adapter calls the SDK's `describeVisibleRows` on each frame and keeps
 each original record and key. Relationships refer only to received rows.
 The UI shows the delivered counts separately from the semantic grouping.
-Disconnects and failures clear live data; returning to the file is explicit.
+Disconnects and failures clear live data. Reconnect starts a new discovery.
 No tick is invented when the received clock is empty.
 
 ## Documentation boundary
@@ -70,6 +71,12 @@ Relative Markdown links are presented as text by the shared renderer; this
 surface currently uses the package search to navigate between guides.
 
 ## Map boundary
+
+In public reader mode the local coordinate diagram uses only the selected
+frame. Select one region at a time. Places without coordinates stay in the
+list. No map gateway receives these requests.
+
+For the subscription source the following rules apply.
 
 `MapPanel.svelte` consumes `MapCanvas` from the workspace package dependency
 `@spellkave/map-canvas`, with its declared MapLibre peer. It does not implement
