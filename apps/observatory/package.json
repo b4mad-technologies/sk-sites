@@ -2,7 +2,7 @@
   "name": "@spellkave/observatory",
   "version": "0.0.0",
   "private": true,
-  "description": "Browser world inspector, schema catalogue and replay archive.",
+  "description": "Generic world observer with source-labelled exploration and package documentation.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,9 +14,13 @@
     "check:assets": "wrangler deploy --dry-run"
   },
   "dependencies": {
+    "@spellkave/author-tools": "0.3.0",
     "@spellkave/bindings": "4.3.0",
+    "@spellkave/map-canvas": "workspace:*",
     "@spellkave/ui": "workspace:*",
     "@spellkave/world-client": "0.7.3",
+    "@spellkave/world-manifest": "0.3.0",
+    "maplibre-gl": "6.4.1",
     "smol-toml": "1.9.1",
     "svelte": "^5.46.4"
   },

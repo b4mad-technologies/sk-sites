@@ -1,102 +1,63 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
-  import Archive from './Archive.svelte';
-  import Atlas from './world/Atlas.svelte';
-  import Catalogue from './world/Catalogue.svelte';
+  import { onDestroy, onMount } from 'svelte';
   import first from './world/first-cell.toml?raw';
-  import { readWorld, limit } from './world/model';
-  import './world/atlas.css';
-
+  import exampleCredit from './world/first-cell.source.json';
   import { observerTarget } from './world/coverage';
-  const target=observerTarget(import.meta.env.VITE_OBSERVER_URL,import.meta.env.VITE_OBSERVER_DB,import.meta.env.DEV);
-  const pages = ['World', 'Schema', 'Archive'] as const;
-  let page = $state<typeof pages[number]>('World');
-  const initial = readWorld(first);
-  let world = $state.raw(initial);
-  let fileName = $state('');
-  let error = $state('');
-  let input: HTMLInputElement;
-  let generation = 0;
-  let live = $state.raw<ReturnType<typeof readWorld>>();
-  let connecting = $state(false);
-  let stop: (()=>void) | undefined;
-  function disconnect() {
-    generation++;
-    stop?.();
-    stop=undefined;
-    connecting=false;
-    live=undefined;
-  }
-  onDestroy(disconnect);
-  async function connectWorld() {
-    if (!import.meta.env.VITE_OBSERVER_URL || !target) return;
-    disconnect();
-    const id=generation;
-    error='';
-    connecting=true;
-    const unavailable=()=>{
-      disconnect();
-      error='World connection unavailable. Showing the authored file.';
-    };
-    try {
-      const {watch}=await import('./world/local');
-      if(id!==generation)return;
+  import { createWorldConnection, type ConnectionState } from './world/connection';
+  import { limit } from './world/model';
+  import { observeFrame, observeManifest, type Observation, type Attribution } from './observer/source';
+  import Workspace from './observer/Workspace.svelte';
 
-      stop=watch(target, snapshot=>{
-        if(id!==generation) return;
-        connecting=false;
-        if(!snapshot) return unavailable();
-        live=snapshot;
-      });
-    } catch { if(id===generation) unavailable(); }
-  }
-  async function load(file?: File) {
-    if (!file) return;
-    disconnect();
-    const id = generation;
-    input.value = '';
+  const target = observerTarget(import.meta.env.VITE_OBSERVER_URL, import.meta.env.VITE_OBSERVER_DB, import.meta.env.DEV);
+  const connection = target ? createWorldConnection(target) : undefined;
+  const mapTarget = observerTarget(import.meta.env.VITE_OBSERVER_MAP_ORIGIN, import.meta.env.VITE_OBSERVER_MAP_WORLD, import.meta.env.DEV);
+  const mapContext = import.meta.env.DEV && mapTarget?.url.startsWith('http://127.0.0.1:')
+    ? { origin: mapTarget.url, slug: mapTarget.db } : undefined;
+  let connectionState = $state<ConnectionState>({ status: 'disconnected', frame: null });
+  let observation = $state.raw<Observation>();
+  let fileObservation: Observation | undefined;
+  let source = $state<'file' | 'live'>('file');
+  let sourceName = $state('Bundled example');
+  let loading = $state(true);
+  let error = $state('');
+  let generation = 0;
+  const unsubscribe = connection?.subscribe(state => {
+    connectionState = state;
+    if (source === 'live') observation = state.status === 'ready' ? observeFrame(state.frame) : undefined;
+  });
+  onMount(() => { void openText(first, 'Bundled example', exampleCredit); });
+  onDestroy(() => { generation++; unsubscribe?.(); connection?.stop(); });
+
+  async function openText(text: string, name: string, attribution?: Attribution) {
+    const request = ++generation;
+    loading = true; error = '';
     try {
-      if (file.size > limit) throw new Error();
-      const next = readWorld(await file.text());
-      if (id !== generation) return;
-      world = next;
-      fileName = file.name;
-      error = '';
-      page = 'World';
-    } catch {
-      if (id === generation) error = 'Could not open this file. Choose a TOML manifest with a bundle, up to 2 MB.';
-    }
+      const next = await observeManifest(text, name);
+      next.attribution = attribution;
+      if (request !== generation) return;
+      source = 'file'; connection?.stop();
+      fileObservation = next; observation = next; sourceName = name;
+    } catch { if (request === generation) error = 'Could not open this manifest. Choose a TOML file with a bundle, up to 2 MB. Your previous source is retained.'; }
+    finally { if (request === generation) loading = false; }
+  }
+  async function openFile(file: File) {
+    const request = ++generation;
+    loading = false;
+    if (file.size > limit) { error = 'Choose a manifest up to 2 MB. Your previous source is retained.'; return; }
+    try {
+      const text = await file.text();
+      if (request === generation) await openText(text, file.name);
+    } catch { if (request === generation) error = 'The file could not be read. Your previous source is retained.'; }
+  }
+  function connectLocal() {
+    generation++; loading = false; error = ''; source = 'live'; observation = undefined;
+    connection?.connect();
+  }
+  function returnToFile() {
+    generation++; loading = false; source = 'file'; connection?.stop(); observation = fileObservation;
   }
 </script>
 
-<svelte:head><title>World inspector · Spellkave Observatory</title></svelte:head>
-<div class="atlas">
-  <header class="bar">
-    <div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" aria-hidden="true">
-      <circle cx="21" cy="21" r="15"/><ellipse cx="21" cy="21" rx="8" ry="20" transform="rotate(42 21 21)"/>
-      <path d="M21 6 24 18 36 21 24 24 21 36 18 24 6 21 18 18Z" fill="currentColor"/>
-    </svg><div>Spellkave <span>Observatory</span></div></div>
-    <nav aria-label="Observatory">{#each pages as p}<button aria-current={page===p?'page':undefined} onclick={()=>{disconnect();page=p}}>{p}</button>{/each}</nav>
-    <input type="file" hidden bind:this={input} accept=".toml" onchange={()=>load(input.files?.[0])}/>
-    <button class="open" onclick={()=>input.click()}><span aria-hidden="true">＋</span> Open manifest</button>
-  </header>
-  {#if error}<p role="alert">{error}</p>{/if}
-  {#if page==='World'}
-    <main>
-      <div class="context"><div><div class="stamp">World inspector</div><h1>{live?.name ?? world.name}</h1></div>
-        <div class="source"><span class="dot"></span> {#if live}Anonymous connection · Visible rows only{:else}{fileName || 'First Life'} · Authored state{/if}
-          {#if target}
-            <button onclick={live || connecting ? disconnect : connectWorld}>{live ? 'Disconnect' : connecting ? 'Cancel connection' : 'Connect to '+target.db}</button>
-          {/if}
-          {#if fileName}<button onclick={()=>{disconnect();world=initial;fileName='';error=''}}>Reset to First Cell</button>{/if}
-        </div>
-      </div>
-      {#if live}<Atlas world={live} connected/>{:else}{#key world}<Atlas {world}/>{/key}{/if}
-      {#if !live}<div class="foot">
-        <span>{world.partial?'This file only. Includes and dependencies are not loaded.':'Showing the manifest, not a live connection.'} Files stay in this browser.</span>
-        {#if !fileName}<a href="https://github.com/b4mad-technologies/sk-content/blob/e7b498b70a54fe6d04ce0e02d93545f9f8bf8908/packages/spellkave-adventure-first-cell/fixtures/manifest.toml">First Cell · Spellkave contributors ↗</a>{/if}
-      </div>{/if}
-    </main>
-  {:else if page==='Schema'}<Catalogue/>{/if}
-</div>
-{#if page==='Archive'}<Archive/>{/if}
+<Workspace {observation} {source} {sourceName} {loading} {error} {connectionState} {mapContext}
+  targetName={target?.db} onFile={openFile} onExample={() => openText(first, 'Bundled example', exampleCredit)}
+  onConnect={connectLocal} onDisconnect={returnToFile} onReconnect={() => connection?.reconnect()}/>

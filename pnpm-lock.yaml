@@ -93,15 +93,27 @@ importers:
 
   apps/observatory:
     dependencies:
+      '@spellkave/author-tools':
+        specifier: 0.3.0
+        version: 0.3.0(svelte@5.59.1)(vue@3.5.47(typescript@5.9.3))
       '@spellkave/bindings':
         specifier: 4.3.0
         version: 4.3.0(svelte@5.59.1)(vue@3.5.47(typescript@5.9.3))
+      '@spellkave/map-canvas':
+        specifier: workspace:*
+        version: link:../../packages/spellkave-map-canvas
       '@spellkave/ui':
         specifier: workspace:*
         version: link:../../packages/spellkave-ui
       '@spellkave/world-client':
         specifier: 0.7.3
         version: 0.7.3(svelte@5.59.1)(vue@3.5.47(typescript@5.9.3))
+      '@spellkave/world-manifest':
+        specifier: 0.3.0
+        version: 0.3.0
+      maplibre-gl:
+        specifier: 6.4.1
+        version: 6.4.1
       smol-toml:
         specifier: 1.9.1
         version: 1.9.1
