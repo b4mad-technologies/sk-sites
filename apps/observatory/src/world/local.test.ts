@@ -62,10 +62,11 @@ test('updates visible rows and clears a disconnected world', async () => {
 test('closes a session arriving after cancellation', async () => {
   const receive = vi.fn(),
     disconnect = vi.fn();
-  const stop = watch(target, receive, async () => ({ disconnect }) as unknown as SpellkaveSession);
+  const stop = watch(target, receive, async () => ({ disconnect, ready: Promise.resolve() }) as unknown as SpellkaveSession);
+  await Promise.resolve();
   stop();
   await Promise.resolve();
-  expect(disconnect).toHaveBeenCalledOnce();
+  await vi.waitFor(() => expect(disconnect).toHaveBeenCalledOnce());
   expect(receive).not.toHaveBeenCalled();
 });
 
