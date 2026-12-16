@@ -33,12 +33,12 @@ fixtures, not a generic projection contract. The record view uses unchanged
 manifest fields. Search includes all manifest entries. No live SDK calls,
 gameplay actions, clock or event history run here.
 
-Guides are loaded on demand through `@spellkave/author-tools/docs` (0.7.5),
+Guides are loaded on demand through `@spellkave/author-tools/docs` (0.7.6),
 using `queryAuthoringDocs` and `getAuthoringDoc`. Table explanations load from
 `@spellkave/bindings/world.docs.json` (4.3.0). Their original prose is shown
 as plain text in this quick mock. The caption derives declared package versions
 from the Observatory manifest. The generic implementation uses the same SDK
-release (0.7.5) for author-tools, world-manifest and world-client, and renders
+release (0.7.6) for author-tools, world-manifest and world-client, and renders
 publication metadata and Markdown. Reference text never certifies live support.
 There is no app-owned copy of guide bodies or table documentation.
 

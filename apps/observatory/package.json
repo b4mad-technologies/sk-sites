@@ -14,12 +14,12 @@
     "check:assets": "wrangler deploy --dry-run"
   },
   "dependencies": {
-    "@spellkave/author-tools": "0.7.5",
+    "@spellkave/author-tools": "0.7.6",
     "@spellkave/bindings": "4.3.0",
     "@spellkave/map-canvas": "workspace:*",
     "@spellkave/ui": "workspace:*",
-    "@spellkave/world-client": "0.7.5",
-    "@spellkave/world-manifest": "0.7.5",
+    "@spellkave/world-client": "0.7.6",
+    "@spellkave/world-manifest": "0.7.6",
     "maplibre-gl": "6.4.1",
     "smol-toml": "1.9.1",
     "svelte": "^5.46.4"

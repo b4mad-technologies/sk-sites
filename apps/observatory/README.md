@@ -46,7 +46,7 @@ VITE_OBSERVER_URL=http://127.0.0.1:46221 VITE_OBSERVER_DB=my-world pnpm --filter
 
 For a subscription session choose **Connect to my-world**. For automatic
 public discovery, add `VITE_OBSERVER_PUBLIC_READERS=1` and follow the
-[local SDK setup](src/observer/README.md#local-public-reader-candidate).
+[public reader setup](src/observer/README.md#public-reader-setup).
 Loopback HTTP is accepted in development. Deployed builds require an approved
 HTTPS origin. Without a valid target the viewer shows **No world configured**.
 
@@ -120,7 +120,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.7.5 and bindings 4.3.0.
+`PlaceReference`. It uses the pinned world-client 0.7.6 and bindings 4.3.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover
@@ -158,7 +158,7 @@ Unsubscribe removes a listener; it does not stop the shared controller.
 The controller owns the SDK session and its subscriptions. Stop, failure,
 timeout (15 seconds by default), and replacement release it. Late sessions
 are disconnected and stale callbacks cannot publish into another attempt.
-SDK 0.7.5 exposes no abort handle while its initial schema fetch is pending;
+SDK 0.7.6 exposes no abort handle while its initial schema fetch is pending;
 stop invalidates that attempt immediately and disposes its session on arrival.
 Queued row updates coalesce into one cache projection. These are visible
 cache snapshots, not a transaction history or a claim of world completeness.

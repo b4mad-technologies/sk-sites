@@ -21,13 +21,10 @@ authored descriptions and identifiers are not translated or rewritten.
 The default connection uses SDK subscriptions. The public reader mode uses
 the world module's public HTTP projection. The SDK indexes public frames. Subscriptions require an explicit Connect. Public discovery starts on mount.
 
-### Local public reader candidate
+### Public reader setup
 
-This mode requires the matching world-client candidate with the
-`publicReaders` export and the public reader route in the world module.
-The released 0.7.5 package does not include that export. For local testing,
-link the candidate world-client package into the app's dependencies after
-the frozen install. Keep the release pin until a compatible SDK ships.
+The pinned world-client 0.7.6 includes the `publicReaders` export.
+The world module must serve the public reader route introduced in 4.4.0.
 
 Set `VITE_OBSERVER_PUBLIC_READERS=1`, `VITE_OBSERVER_URL` (HTTPS origin or
 a development HTTP loopback origin) and `VITE_OBSERVER_DB` (database).
@@ -62,7 +59,7 @@ Only an exact API reference supplied by a source selects a table explanation.
 Manifest kind names are not guessed into server table names.
 
 The author-tools, world-manifest and world-client dependencies are pinned to
-SDK release 0.7.5; its bindings package is 4.3.0. The reference panel derives
+SDK release 0.7.6; its bindings package is 4.3.0. The reference panel derives
 its declared package versions from the Observatory manifest rather than
 embedding version text. Documentation is not evidence that a running world
 supports a feature.
