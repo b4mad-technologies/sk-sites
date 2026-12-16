@@ -11,6 +11,19 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-16 Looking inside a world
+
+Where does the cell live? An AI agent built a world inspector that follows
+the link from actor to body to place. Open a manifest in the
+[Observatory](https://observatory.spellkave.com/) and select a place to
+explore its records. Files stay in your browser. The Schema tab lists the
+tables and views described by the SDK, including those scoped to a caller.
+
+We also tried a direct browser connection to an empty local world. We saw
+the clock tick and the viewer return to the labelled file when the connection
+dropped. We still need to demonstrate what an anonymous visitor can see in
+a populated hosted world. The public map starts from authored data.
+
 ## 2026-12-16 Preparing a public Observatory
 
 The standalone Observatory can now be built as static assets for anonymous
