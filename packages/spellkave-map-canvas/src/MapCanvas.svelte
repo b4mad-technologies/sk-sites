@@ -87,6 +87,7 @@
 		gatewayOrigin,
 		slug,
 		token,
+		publicMap = false,
 		mode,
 		placeNodeId,
 		navigationPosition = "top-right",
@@ -830,7 +831,9 @@
 		}
 	}
 
+	let occupancyGeneration = 0;
 	function clearOccupancyMarkers(): void {
+		occupancyGeneration++;
 		for (const item of occupancyMarkers) item.marker.remove();
 		occupancyMarkers = [];
 		occupancyCoords.clear();
@@ -935,18 +938,20 @@
 	async function syncOccupancyMarkers(): Promise<void> {
 		if (map === null || MapLibre === null || mode !== "full") return;
 		clearOccupancyMarkers();
+		const generation = occupancyGeneration;
 		if (occupancyPlaces.length === 0) {
 			untrack(() => onDrawableNodes?.(new Set()));
 			return;
 		}
 		const interpreter = interpreterUrl(gatewayOrigin, slug);
-		const next: FloorMarkerEntry[] = [];
+		const next = occupancyMarkers;
 		for (const place of occupancyPlaces) {
 			if (place.placeNodeId === "") continue;
 			try {
 				let target = targetCache.get(place.placeNodeId);
 				if (target === undefined) {
 					target = (await resolveSeatFlyTarget(interpreter, token, place.placeNodeId)) ?? undefined;
+					if (generation !== occupancyGeneration) return;
 					if (target !== undefined) {
 						targetCache.set(place.placeNodeId, target);
 					}
@@ -982,10 +987,10 @@
 					indoor: Boolean(target.indoor),
 				});
 			} catch (cause) {
+				if (generation !== occupancyGeneration) return;
 				notice = failed(cause);
 			}
 		}
-		occupancyMarkers = next;
 		refreshFloorItemVisibility();
 		untrack(() => onDrawableNodes?.(new Set(occupancyCoords.keys())));
 		if (followEntityId !== null) {
@@ -1043,7 +1048,7 @@
 		const worldSlug = slug;
 		const access = token;
 		const useNativeNav = chrome !== "maps";
-		if (origin === "" || worldSlug === "" || access === "") {
+		if (origin === "" || worldSlug === "" || (!publicMap && access === "")) {
 			notice = blocked();
 			return;
 		}

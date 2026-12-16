@@ -13,6 +13,8 @@ export interface MapCanvasProps {
 	gatewayOrigin: string;
 	slug: string;
 	token: string;
+	/** Explicitly allow a public gateway with an empty token. Defaults to false. */
+	publicMap?: boolean;
 	/** The place to open and fly to on boot. With `followPlace` it is also
 	 * followed afterwards. */
 	placeNodeId?: string;

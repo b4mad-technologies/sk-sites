@@ -151,3 +151,15 @@ the layout at 390 CSS pixels. In a development build it connected directly
 through the SDK to an empty local SpacetimeDB world and observed world time.
 Stopping the database produced a connection warning and restored the
 authored manifest. Populated hosted data remains unverified.
+
+## 2026-12-16 Occupancy on the shared map
+
+An agent ran the real MapLibre canvas in Chromium at 1440 and 390 CSS pixels.
+A local test supplied GeoJSON for two places, simulated gateway responses
+and a synthetic world frame. Selecting a place or actor opened its record.
+Moving an actor moved the marker. Removing its location removed the marker.
+Neither viewport overflowed. A second run connected to a local First Cell
+database with the same simulated gateway. The actor had no visible location,
+so the map reported that limitation and displayed no actor marker.
+
+Hosted access and a production map gateway remain unverified.

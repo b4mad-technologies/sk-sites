@@ -76,10 +76,9 @@
     catch { docsState = 'error'; }
   }
   async function closeHelp() { help = false; await tick(); helpTrigger?.focus(); }
-  function selectPlace(nodeId: string | null) {
-    // Map node ids are matched only against exact source fields.
-    const node = subjects.find(s => nodeId !== null && s.record.node_id === nodeId);
-    if (node) void choose(node, true);
+  function selectRecord(key: string) {
+    const record = subjects.find(s => s.key === key);
+    if (record) void choose(record, true);
   }
 </script>
 
@@ -116,8 +115,8 @@
         {/if}
         <section class="observer-context" aria-label="Source context"><div class="observer-context-head"><h2>{query ? 'Search results' : section === 'overview' ? 'Source relationships' : words(section)}</h2><div class="observer-switch" aria-label="Presentation"><button aria-pressed={view === 'context'} onclick={() => view = 'context'}>Context</button><button aria-pressed={view === 'map'} onclick={() => view = 'map'}>Map</button></div></div>
           {#if view === 'map'}
-            {#if mapContext && source === 'live'}
-              <MapPanel {...mapContext} onPlace={selectPlace}/>
+            {#if mapContext && source === 'live' && connectionState.status === 'ready'}
+              <MapPanel {...mapContext} frame={connectionState.frame} onSelect={selectRecord}/>
             {:else}
             <div class="observer-map-placeholder"><span aria-hidden="true">◇</span><h3>No map source configured</h3><p>A spatial view requires a map gateway and world context.</p><small>The shared map component is available through the package dependency. No positions are inferred from relationships.</small></div>
             {/if}
