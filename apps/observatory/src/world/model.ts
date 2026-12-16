@@ -15,7 +15,7 @@ export function readWorld(input: string) {
   return indexWorld(doc, text(doc.bundles[0].display_name) || text(doc.bundles[0].bundle_id) || 'World');
 }
 
-export function indexWorld(doc: Row, name: string) {
+export function indexWorld(doc: Row, name: string, connected = false) {
   const entries: Entry[] = [];
   const header: Row = Object.create(null);
   for (const [kind, value] of Object.entries(doc)) {
@@ -33,7 +33,16 @@ export function indexWorld(doc: Row, name: string) {
         text(row[field ?? '']) ||
         text(row.bundle_id) ||
         String(i + 1);
-      entries.push({ kind, label, key: kind + '/' + i, row });
+      const id = connected
+        ? (row.actor_id ??
+          row.entity_id ??
+          row.node_id ??
+          row.edge_id ??
+          row.key ??
+          row.place_graph_id ??
+          row.id)
+        : i;
+      entries.push({ kind, label, key: kind + '/' + String(id ?? i), row });
     }
   }
   if (Object.keys(header).length)

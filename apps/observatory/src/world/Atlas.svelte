@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sources } from './coverage';
   import { tick } from 'svelte';
   import { format, project, type Entry, type World } from './model';
   let {world,connected=false}: {world: World;connected?:boolean} = $props();
@@ -59,7 +60,18 @@
   }
 </script>
 
-{#if connected}<p>Tick {String(world.entries.find(e=>e.kind==='world_time')?.row.tick ?? 'unavailable')} · Selected SDK fields only. Missing rows do not establish absence.</p>{/if}
+{#if connected}
+  <details class="coverage" open>
+    <summary>Tick {String(world.entries.find(e=>e.kind==='world_time')?.row.tick ?? 'unavailable')} · Connection coverage</summary>
+    <p>These counts describe rows delivered to this visitor. Zero visible rows can also mean restricted visibility.</p>
+    <ul>
+      {#each Object.entries(sources) as [kind,id]}
+        <li><code>{id}</code> <strong>{world.entries.filter(e=>e.kind===kind).length}</strong></li>
+      {/each}
+    </ul>
+    <p>Other schema entries are outside this subscription. The viewer sends no game actions.</p>
+  </details>
+{/if}
 <div class="field">
   <section class="chart" aria-label="World map">
     <div class="chartbar">
@@ -156,3 +168,11 @@
     <button disabled={(visiblePage+1)*pageSize>=rows.length} onclick={()=>page=visiblePage+1}>Next</button></div>
   {/if}
 </section>
+
+<style>
+  .coverage { margin: 1rem 0; padding: 1rem; border: 1px solid #84aeaa66; border-radius: .75rem; }
+  .coverage summary { cursor: pointer; font-weight: 600; }
+  .coverage ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr)); padding: 0; gap: .45rem 1.5rem; }
+  .coverage li { display: flex; justify-content: space-between; gap: .5rem; }
+  .coverage code { overflow-wrap: anywhere; }
+</style>

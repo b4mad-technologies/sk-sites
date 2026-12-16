@@ -1,68 +1,36 @@
 import { connect, type SpellkaveSession } from '@spellkave/world-client';
-import { indexWorld, type World } from './model';
+import { indexWorld, type World, type Row } from './model';
 
-export function localTarget(url?: string, db?: string) {
-  if (
-    !url ||
-    !db ||
-    !/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(url) ||
-    Number(url.split(':').pop()) > 65535 ||
-    !/^[a-z0-9][a-z0-9-]{0,62}$/.test(db)
-  )
-    return;
-  return { url, db };
+import { sources } from './coverage';
+
+function fields(row: object): Row {
+  return Object.fromEntries(
+    Object.entries(row).map(([field, value]) => [
+      field.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()),
+      value,
+    ]),
+  );
 }
 
 function projectSession(session: SpellkaveSession, name: string) {
   const db = session.conn.db;
-  const rows = <T>(source: { iter(): Iterable<T> }) => Array.from(source.iter());
-  return indexWorld(
-    {
-      actors: rows(db.actor).map((a) => ({
-        actor_id: a.actorId,
-        name: a.name,
-        entity_key: String(a.currentBody),
-        description: a.description,
-      })),
-      entities: rows(db.entity).map((e) => ({
-        entity_key: String(e.entityId),
-        name: e.name,
-        kind: e.kind,
-        quantity: e.quantity,
-      })),
-      actor_spatial_locations: rows(db.actorSpatialLocation).map((l) => ({
-        entity_key: String(l.entityId),
-        place_node_id: l.placeNodeId,
-      })),
-      place_graphs: rows(db.placeGraphDefinition).map((g) => ({
-        place_graph_id: g.placeGraphId,
-        display_name: g.displayName,
-      })),
-      place_nodes: rows(db.placeNode).map((n) => ({
-        node_id: n.nodeId,
-        place_graph_id: n.placeGraphId,
-        display_name: n.displayName,
-        pos_x: n.posX,
-        pos_y: n.posY,
-        pos_present: n.posPresent,
-        description: n.description,
-      })),
-      place_edges: rows(db.placeEdge).map((e) => ({
-        from_node_id: e.fromNodeId,
-        to_node_id: e.toNodeId,
-        edge_key: e.edgeKey,
-      })),
-      object_state: rows(db.objectState).map((s) => ({
-        state_id: s.stateId,
-        target_id: s.targetId,
-        target_kind: s.targetKind,
-        ...(s.targetKind.toLowerCase() === 'entity' ? { entity_key: s.targetId } : {}),
-        value: s.value,
-      })),
-      world_time: rows(db.worldTime).map((t) => ({ tick: t.tick })),
-    },
-    name,
-  );
+  const rows = <T extends object>(table: { iter(): Iterable<T> }, extra?: (item: T) => Row) =>
+    Array.from(table.iter(), (item) => ({ ...fields(item), ...extra?.(item) }));
+  const data = {
+    actors: rows(db.actor, (a) =>
+      String(a.currentBody) === '0' ? {} : { entity_key: String(a.currentBody) },
+    ),
+    entities: rows(db.entity, (e) => ({ entity_key: String(e.entityId) })),
+    actor_spatial_locations: rows(db.actorSpatialLocation, (l) => ({ entity_key: String(l.entityId) })),
+    place_graphs: rows(db.placeGraphDefinition),
+    place_nodes: rows(db.placeNode),
+    place_edges: rows(db.placeEdge),
+    object_state: rows(db.objectState, (s) =>
+      s.targetKind.toLowerCase() === 'entity' ? { entity_key: s.targetId } : {},
+    ),
+    world_time: rows(db.worldTime),
+  } satisfies Record<keyof typeof sources, Row[]>;
+  return indexWorld(data, name, true);
 }
 
 export function watch(
@@ -106,15 +74,7 @@ export function watch(
       connectedActorId: '0',
       readerManifests: [
         {
-          requiredTables: [
-            'place_node',
-            'place_graph_definition',
-            'place_edge',
-            'actor',
-            'entity',
-            'actor_spatial_location',
-            'object_state',
-          ],
+          requiredTables: Object.values(sources).filter((id) => id !== 'world_time'),
         },
       ],
     },

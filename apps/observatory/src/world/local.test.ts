@@ -1,19 +1,20 @@
 import { expect, test, vi } from 'vitest';
-import { localTarget, watch } from './local';
+import { observerTarget } from './coverage';
+import { watch } from './local';
 import type { connect, SpellkaveSession } from '@spellkave/world-client';
 
 const target = { url: 'http://127.0.0.1:46221', db: 'atlas-preview' };
-test('accepts only explicit loopback development targets', () => {
-  expect(localTarget(target.url, target.db)).toEqual(target);
+test('accepts explicit loopback development targets', () => {
+  expect(observerTarget(target.url, target.db, true)).toEqual(target);
   for (const url of [
-    'https://example.test',
+    'https://example.test/path',
     'http://127.0.0.1:65536',
     target.url + '/path',
     target.url + '@example.test',
   ]) {
-    expect(localTarget(url, target.db)).toBeUndefined();
+    expect(observerTarget(url, target.db, true)).toBeUndefined();
   }
-  expect(localTarget(target.url, '')).toBeUndefined();
+  expect(observerTarget(target.url, '', true)).toBeUndefined();
 });
 
 test('updates visible rows and clears a disconnected world', async () => {
@@ -35,6 +36,7 @@ test('updates visible rows and clears a disconnected world', async () => {
     lost = () => {};
   const open: typeof connect = async (options, hooks) => {
     expect(options.token).toBeNull();
+    expect(options.connectedActorId).toBe('0');
     update = () => hooks?.onUpdate?.();
     lost = () => hooks?.onDisconnect?.(undefined);
     return {
@@ -65,4 +67,20 @@ test('closes a session arriving after cancellation', async () => {
   await Promise.resolve();
   expect(disconnect).toHaveBeenCalledOnce();
   expect(receive).not.toHaveBeenCalled();
+});
+
+test('accepts a pinned HTTPS origin only in a deployed build', () => {
+  expect(observerTarget('https://example.test', target.db)).toEqual({
+    url: 'https://example.test',
+    db: target.db,
+  });
+  for (const url of [
+    target.url,
+    'https://example.test/?id=x',
+    'https://user@example.test',
+    'http://example.test',
+    'invalid',
+  ]) {
+    expect(observerTarget(url, target.db)).toBeUndefined();
+  }
 });

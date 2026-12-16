@@ -31,15 +31,33 @@ SK_CLI to its absolute path. Generation uses the offline CLI reference.
 With a compatible local world already running, substitute its port and database.
 
 ```sh
-VITE_OBSERVER_URL=http://127.0.0.1:46221 VITE_OBSERVER_DB=atlas-preview pnpm --filter @spellkave/observatory dev
+VITE_OBSERVER_URL=http://127.0.0.1:46221 VITE_OBSERVER_DB=skyview-local pnpm --filter @spellkave/observatory dev
 ```
 
-Choose **Connect local world**. The browser uses the SDK without a supplied
-token or selected actor. It reads the clock and a subset of visible data
-covering graphs, places, edges, actors, entities, locations and object state.
-A disconnect clears those rows and restores the authored file. The control
-is limited to loopback in development. The public build opens the manifest
-and makes no hosted world connection.
+Choose **Connect to skyview-local** if the database is named skyview-local,
+or use the button labelled with your own database. The browser connects
+directly through the SDK with no supplied token or selected actor. A
+disconnect clears the visible rows and restores the authored file.
+
+### Connect to a world that supports anonymous viewing
+
+For an explicitly public spectator endpoint, supply VITE_OBSERVER_URL as a
+canonical HTTPS origin without a trailing slash and VITE_OBSERVER_DB as the
+database name when building the app. Loopback HTTP works in development only.
+The default build has no endpoint. A visitor chooses when to connect.
+These build values are public. Keep credentials out of both values.
+
+The app issues no gameplay commands. Admission, read scope and action
+permissions are separate world contracts. Only use an endpoint approved
+for anonymous viewers with the required server-side restrictions.
+A hosted world that requires a trusted identity cannot use this connection.
+See [observer admission and visibility](https://github.com/b4mad-technologies/sk-sdk/blob/main/packages/spellkave-author-tools/docs/reading-a-world.md).
+
+**Connection coverage** counts the rows delivered for world time, actors,
+entities, positions, graphs, places, edges and object state. A zero count
+may indicate restricted visibility. A bodyless observer can see an actor
+and still receive no position. The viewer keeps the actor in Records and
+leaves it off the map. It never substitutes authored positions into live data.
 
 ## Archive
 

@@ -1,3 +1,4 @@
+import Atlas from './world/Atlas.svelte';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App.svelte';
@@ -14,7 +15,7 @@ it('opens an authored map and follows the state link without dispatching a reque
   vi.stubGlobal('fetch', fetcher);
   render(App);
   expect(screen.getByRole('heading', { name: 'First Cell' })).toBeTruthy();
-  expect(screen.queryByText('Connect local world')).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Connect to / })).toBeNull();
   const inspector = within(screen.getByRole('region', { name: 'Selected record' }));
   await fireEvent.click(inspector.getByRole('button', { name: /object state first_cell\/energy/ }));
   expect(inspector.getByText('value_int')).toBeTruthy();
@@ -73,4 +74,29 @@ it('keeps the previous file after an invalid import', async () => {
   await fireEvent.change(input, { target: { files: [{ size: 2_000_001 }] } });
   expect(await screen.findByRole('alert')).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'First Cell' })).toBeTruthy();
+});
+
+it('distinguishes an unlocated live actor from authored positions', () => {
+  const world = indexWorld(
+    {
+      actors: [{ actor_id: 8n, name: 'Visitor', entity_key: '5' }],
+      entities: [{ entity_id: 5n, name: 'Body', entity_key: '5' }],
+      world_time: [{ tick: 28n }],
+    },
+    'Example',
+    true,
+  );
+  render(Atlas, { world, connected: true });
+  expect(screen.getByText(/Tick 28/)).toBeTruthy();
+  expect(screen.getByText('actor_spatial_location').parentElement?.textContent).toMatch(/0$/);
+  expect(screen.getByText('actor').parentElement?.textContent).toMatch(/1$/);
+  expect(screen.getByText('No visible place nodes')).toBeTruthy();
+  expect(screen.queryByText('Pool')).toBeNull();
+});
+
+it('preserves selected live record IDs when the server reorders rows', () => {
+  const actor = { actor_id: 88n, name: 'Visitor' };
+  const previous = indexWorld({ actors: [actor] }, 'Sample', true);
+  const updated = indexWorld({ actors: [{ actor_id: 2n }, actor] }, 'Sample', true);
+  expect(updated.actors[1]?.key).toBe(previous.actors[0]?.key);
 });
