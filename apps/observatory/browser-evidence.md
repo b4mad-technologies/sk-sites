@@ -9,6 +9,37 @@ tags: [observatory, testing, accessibility]
 
 # Observatory browser evidence
 
+## 2026-12-16 Generic observer surface
+
+Reviewed locally in headed desktop Chromium through a named browser session.
+At 1440 pixels the source navigation, context and selection form three columns.
+At 390 × 844 they stack; document width equals viewport width (390 pixels).
+
+The bundled manifest loads through the SDK file exploration projector. An
+independent synthetic orbital workshop was then opened through the file input:
+its authored title, body, place and SDK-declared relationship replaced the
+example. The fixture has no cell-specific resource or behavior. An unfamiliar
+telemetry kind remains under Records, and a 64-bit integer is preserved in the
+raw record view. Collection counts describe entries, not people or bodies.
+
+Search, source selection, Meaning/Record, relationship navigation, package
+reference search and guide Markdown rendering were checked. No Archive
+navigation remains in this surface. The map without gateway context shows an
+explicit empty state. A live map and hosted SDK access were not exercised.
+Connection lifecycle is covered by the reused controller tests.
+
+The production build was checked again after aligning author-tools and
+world-manifest with SDK 0.7.3. Its bundled WASM initialized, the independent
+workshop imported, and the reference caption displayed dependency-derived
+versions 0.7.3 / 0.7.3 / 4.3.0. Searching for “reading a world” returned
+“Reading a running world” from the installed corpus. At 390 pixels the
+document width remained 390 pixels. Website source and its lockfile importer
+were unchanged by this dependency alignment.
+
+The development-only earlier layout study remains available at `/?mock`.
+The following sections document the older replay components, not the current
+observer surface.
+
 Reviewed on 2026-12-15 in isolated headless Chrome 158.0.8127.36 through
 agent-browser, against the local Vite application. Browser snapshots used
 synthetic fetch fixtures; no world or production capture source was contacted.
@@ -120,13 +151,3 @@ the layout at 390 CSS pixels. In a development build it connected directly
 through the SDK to an empty local SpacetimeDB world and observed world time.
 Stopping the database produced a connection warning and restored the
 authored manifest. Populated hosted data remains unverified.
-
-## 2026-12-16 Direct connection to a populated local world
-
-An agent published the released 4.3.0 module to a fresh loopback database
-and applied the bundled First Cell manifest. The apply outcome was successful.
-A separate Chromium visitor using SDK 0.7.3 with no supplied token or actor
-saw one actor, one entity and one world clock row. The position, graph,
-place, edge and state views each returned zero rows. The map displayed
-no place nodes and the record inspector showed Cell and its current body.
-This run establishes neither hosted admission nor server-enforced action limits.

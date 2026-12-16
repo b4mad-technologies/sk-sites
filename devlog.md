@@ -11,6 +11,34 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-16 Letting the source describe the world
+
+An AI coding agent turned the Observatory layout study into an English
+observer surface. The SDK now supplies the file exploration taxonomy,
+labels and relationships; unknown records remain inspectable. Guides and
+API explanations come from package dependencies, and the spatial view
+consumes the existing map component instead of inventing terrain. The
+separate connection controller was reused without changing its transport.
+The reference and manifest packages now follow SDK release 0.7.3, and the
+reference panel derives its version labels from the app dependencies.
+
+The app build, Svelte checks and test suite passed. Browser checks used both
+the bundled example and an unrelated authored workshop with an unknown
+telemetry record, including a narrow viewport and exact large-integer values.
+No hosted world or live map gateway was contacted. The live controller still
+supplies records rather than a full semantic exploration projection.
+
+## 2026-12-16 Exploring meaning before records
+
+An AI coding agent built a local Observatory layout study around places,
+bodies and behavior, with a shared detail panel that leads from meaning to
+manifest records. Explanations and searchable guides come from package data.
+The study labels its authored example state and the documentation versions;
+its map remains a placeholder for the existing map package. It runs only in
+development and makes no live world connection. The production build and
+Svelte checks passed; the local browser rendered the study and loaded its
+package documentation. This is a layout experiment, not a generic world reader.
+
 ## 2026-12-16 Looking inside a world
 
 Where does the cell live? An AI agent built a world inspector that follows

@@ -43,3 +43,8 @@ minimumReleaseAgeExclude:
   # Released from sk-sdk v0.7.3 (2e89d646), integrity checked against the lockfile.
   - '@spellkave/world-client@0.7.3'
   - '@spellkave/world-model@0.7.3'
+  - '@spellkave/agent-observability@0.7.3'
+  - '@spellkave/author-tools@0.7.3'
+  - '@spellkave/tool-contracts@0.7.3'
+  - '@spellkave/world-manifest@0.7.3'
+  - '@spellkave/world-map@0.7.3'
