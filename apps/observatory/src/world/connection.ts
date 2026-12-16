@@ -1,4 +1,4 @@
-import { connect } from '@spellkave/world-client';
+import { connect, type projectPublicFrame, type PublicReader } from '@spellkave/world-client';
 import { sources } from './coverage';
 import { projectSession } from './projection';
 import type { World } from './model';
@@ -16,7 +16,8 @@ export type ActorReference = Readonly<{
   placeKey: string | null;
 }>;
 export type PlaceReference = Readonly<{ key: string; nodeId: string; graphId: string }>;
-export type WorldFrame = Readonly<{
+export type PublicProjection = ReturnType<typeof projectPublicFrame>;
+export type WorldFrame = PublicProjection | Readonly<{
   world: World;
   coverage: SourceCoverage;
   /** Received clock rows only. Empty means unavailable, never an inferred tick. */
@@ -24,21 +25,31 @@ export type WorldFrame = Readonly<{
   actors: readonly ActorReference[];
   places: readonly PlaceReference[];
 }>;
-export type ConnectionState =
+export type ConnectionState = (
   | Readonly<{ status: 'disconnected' | 'connecting'; frame: null }>
   | Readonly<{ status: 'unavailable'; frame: null; reason: 'timeout' | 'connection' | 'projection' }>
-  | Readonly<{ status: 'ready'; frame: WorldFrame }>;
+  | Readonly<{ status: 'ready'; frame: WorldFrame }>
+  | Readonly<{ status: 'choose' | 'closed'; frame: null }>
+) & { readers?: readonly PublicReader[]; selected?: string };
 export interface WorldConnection {
   snapshot(): ConnectionState;
   /** Immediately delivers the current state; returned function removes the listener. */
   subscribe(listener: (state: ConnectionState) => void): () => void;
   connect(): void;
   reconnect(): void;
+  select?(id: string): void;
   stop(): void;
 }
 
 function frame(session: Parameters<typeof projectSession>[0], name: string): WorldFrame {
   const world = projectSession(session, name);
+  return worldFrame(world, Array.from(session.conn.db.worldTime.iter(), (row) => ({
+    id: String(row.id), tick: String(row.tick),
+    lastTickAtMicros: String(row.lastTickAt.microsSinceUnixEpoch),
+  })));
+}
+
+export function worldFrame(world: World, clock: WorldFrame['clock']): WorldFrame {
   const coverage = Object.fromEntries(Object.entries(sources).map(([kind, table]) => [kind, {
     table, rows: world.entries.filter((entry) => entry.kind === kind).length,
   }])) as SourceCoverage;
@@ -55,10 +66,7 @@ function frame(session: Parameters<typeof projectSession>[0], name: string): Wor
         placeNodeId, placeKey: places.find((place) => place.nodeId === placeNodeId)?.key ?? null,
       };
     }),
-    clock: Array.from(session.conn.db.worldTime.iter(), (row) => ({
-      id: String(row.id), tick: String(row.tick),
-      lastTickAtMicros: String(row.lastTickAt.microsSinceUnixEpoch),
-    })),
+    clock,
   };
 }
 

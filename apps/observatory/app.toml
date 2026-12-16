@@ -20,6 +20,6 @@ status = 200
 
 [csp]
 mode = "report-only"
-connect = ["'self'"]
+connect = ["'self'", "https://world.spellkave.com"]
 images = ["'self'", "data:", "blob:"]
 fonts = ["'self'"]

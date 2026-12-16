@@ -125,3 +125,12 @@
 .observer-docs-heading h2:focus { outline:none; }
 .observer-header>.observer-world { max-width:32%; overflow-wrap:anywhere; }
 @media(max-width:600px) { .observer-source-actions { margin-left:0; width:100%; } .observer-header { align-items:flex-start; } .observer-open { margin-left:auto; } .observer-summary { grid-template-columns:repeat(auto-fit,minmax(95px,1fr)); } }
+.observer select { max-width:100%; border:1px solid var(--observer-line); border-radius:6px; background:var(--background); color:inherit; font:inherit; padding:6px 10px; }
+.observer-public-scope { margin:1rem 0; padding:12px 16px; border-left:2px solid var(--primary); background:var(--card); overflow-wrap:anywhere; }
+.observer-public-scope strong { display:block; margin-top:4px; }
+.observer-public-scope p { color:var(--observer-dim); font-size:12px; margin:4px 0 0; }
+
+.observer-entry { max-width:32rem; margin:clamp(3rem,12vh,9rem) auto; overflow-wrap:anywhere; }
+.observer-entry button { display:block; width:100%; padding:16px; margin-top:12px; border:1px solid var(--observer-line); }
+.observer-entry button:hover,.observer-entry button:focus-visible { border-color:var(--primary); }
+.observer-entry small { margin-top:4px; }

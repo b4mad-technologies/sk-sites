@@ -9,18 +9,15 @@ tags: [observatory, local-preview]
 
 # Spellkave Observatory
 
-The Observatory opens a bundled authored example. Choose **Open manifest** to
-explore another TOML manifest, up to 2 MB. Files stay in the browser. SDK-owned
-exploration metadata supplies Places, Instances and Definitions, along with
-labels, descriptions and declared relationships. Unknown kinds and manifest
-headers remain available as Records. Counts describe source entries, not a
-population or a claim that a world has no other objects.
+The Observatory shows the configured world's live data. It has no file
+picker or sample fallback. Open a record to inspect its fields, follow
+relationships or explore the map. Counts cover only the rows received.
 
-Choose an entry, follow its relationships, or switch from Meaning to Record
-to inspect its unchanged source fields. Search includes names, descriptions,
-tags and fields. Includes and dependencies are not loaded, and authored values
-do not establish live state or action eligibility. No Archive destination is
-part of this surface.
+With public readers enabled, the viewer discovers published views on
+startup. A single view opens immediately. When several views are available,
+choose one by name, ID and scope. No published views and a failed connection
+have separate messages. **Reconnect** repeats discovery. **Disconnect**
+stops updates and clears the displayed records.
 
 **Meaning & documentation** loads searchable guides and the documented world
 API from package dependencies. The reference panel states the installed guide
@@ -47,15 +44,11 @@ With an authorized local development world already running:
 VITE_OBSERVER_URL=http://127.0.0.1:46221 VITE_OBSERVER_DB=my-world pnpm --filter @spellkave/observatory dev
 ```
 
-Choose **Connect to my-world**. Loopback HTTP is accepted in development.
-The existing main-branch configuration also accepts a canonical HTTPS origin
-for an explicitly approved anonymous spectator endpoint. The default build has
-no endpoint; the visitor must choose to connect. No hosted endpoint was
-contacted while preparing this layout. There is no automatic connect or browser
-token storage. The existing controller
-creates one anonymous SDK session and reports connecting, ready, unavailable
-and disconnected states. Reconnect is explicit. Failure clears the live frame;
-**Return to file** restores the labelled authored source.
+For a subscription session choose **Connect to my-world**. For automatic
+public discovery, add `VITE_OBSERVER_PUBLIC_READERS=1` and follow the
+[public reader setup](src/observer/README.md#public-reader-setup).
+Loopback HTTP is accepted in development. Deployed builds require an approved
+HTTPS origin. Without a valid target the viewer shows **No world configured**.
 
 The controller exposes clock, places, graphs, edges, actors, entities, spatial
 locations and object state. Coverage shows received row counts, not a promise
@@ -96,12 +89,10 @@ never invents geographic coordinates or terrain contours.
 
 ## Source credit
 
-The bundled [First Cell manifest](https://github.com/b4mad-technologies/sk-content/blob/e7b498b70a54fe6d04ce0e02d93545f9f8bf8908/packages/spellkave-adventure-first-cell/fixtures/manifest.toml)
+The separate development layout study uses the [First Cell manifest](https://github.com/b4mad-technologies/sk-content/blob/e7b498b70a54fe6d04ce0e02d93545f9f8bf8908/packages/spellkave-adventure-first-cell/fixtures/manifest.toml)
 by Spellkave contributors is reproduced unchanged under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-Its source metadata supplies the generic attribution footer. Other manifests
-are user-selected local inputs; no game-specific interpretation is embedded
-in the observer.
+The live viewer does not load this example.
 
 ## Verify and hand off
 
@@ -129,7 +120,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.7.5 and bindings 4.3.0.
+`PlaceReference`. It uses the pinned world-client 0.7.6 and bindings 4.3.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover
@@ -167,15 +158,12 @@ Unsubscribe removes a listener; it does not stop the shared controller.
 The controller owns the SDK session and its subscriptions. Stop, failure,
 timeout (15 seconds by default), and replacement release it. Late sessions
 are disconnected and stale callbacks cannot publish into another attempt.
-SDK 0.7.5 exposes no abort handle while its initial schema fetch is pending;
+SDK 0.7.6 exposes no abort handle while its initial schema fetch is pending;
 stop invalidates that attempt immediately and disposes its session on arrival.
 Queued row updates coalesce into one cache projection. These are visible
 cache snapshots, not a transaction history or a claim of world completeness.
 The existing `watch(target, receive, open?)` API in `local.ts` delegates to this
-controller, retaining the current app's World/null callback behavior. That
-app still chooses its authored-file fallback itself; the controller never
-mixes authored rows into a live frame. The generic workspace consumes controller states
-directly through its presentation adapter.
+controller. The workspace consumes controller states through its presentation adapter.
 
 ### Frame contract
 

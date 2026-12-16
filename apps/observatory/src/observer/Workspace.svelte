@@ -1,20 +1,22 @@
 <script lang="ts">
+  import { describePublicReader } from '@spellkave/world-client';
   import { tick } from 'svelte';
   import { Markdown } from '@spellkave/ui/markdown';
   import type { ConnectionState } from '../world/connection';
   import { format } from '../world/model';
   import { searchSubjects, words, type Observation, type Subject } from './source';
   import { documentation, documentationVersions, type Documentation } from './documentation';
+  import PublicMap from './PublicMap.svelte';
   import MapPanel from './MapPanel.svelte';
   import './observer.css';
 
-  let { observation, source, sourceName, loading, error, connectionState, targetName, mapContext,
-    onFile, onExample, onConnect, onDisconnect, onReconnect,
+  let { observation, connectionState, targetName, mapContext,
+    onReader, onConnect, onDisconnect, onReconnect,
   }: {
-    observation?: Observation; source: 'file' | 'live'; sourceName: string; loading: boolean; error: string;
+    observation?: Observation;
     connectionState: ConnectionState; targetName?: string; mapContext?: { origin: string; slug: string };
-    onFile: (file: File) => void; onExample: () => void; onConnect: () => void;
-    onDisconnect: () => void; onReconnect: () => void;
+    onConnect: () => void;
+    onReader?: (id: string) => void; onDisconnect: () => void; onReconnect: () => void;
   } = $props();
   let section = $state('overview');
   let query = $state('');
@@ -22,7 +24,6 @@
   let depth = $state('meaning');
   let view = $state('context');
   let page = $state(0);
-  let input: HTMLInputElement;
   let inspector = $state<HTMLElement>();
   let helpHeading = $state<HTMLElement>();
   let helpTrigger = $state<HTMLButtonElement>();
@@ -32,24 +33,20 @@
   let docsState = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
   let guideId = $state('');
   let apiId = $state('');
-  let oldObservation: Observation | undefined;
-  // Reset source-local selections on source replacement; preserve identity on live updates.
+  // A role switch clears the frame before the next observation arrives.
   $effect(() => {
-    const next = observation;
-    if (next !== oldObservation) {
-      if (!next || next.origin === 'file' || oldObservation?.origin !== next.origin) {
-        section = 'overview'; query = ''; selection = undefined; depth = 'meaning'; page = 0; help = false;
-      }
-      oldObservation = next;
+    if (!observation) {
+      section = 'overview'; query = ''; selection = undefined; depth = 'meaning'; page = 0; help = false;
     }
   });
+  const reader = $derived(connectionState.readers?.find(r => r.id === connectionState.selected));
   const subjects = $derived(observation?.subjects ?? []);
   const counts = $derived.by(() => {
     const totals = new Map<string, number>();
     for (const { collection } of subjects) totals.set(collection, (totals.get(collection) ?? 0) + 1);
     return totals;
   });
-  const selected = $derived(selection ? subjects.find(s => s.key === selection) : subjects.find(s => s.collection === 'instances') ?? subjects[0]);
+  const selected = $derived(selection ? subjects.find(s => s.key === selection) : subjects.find(s => s.key === observation?.relations[0]?.from) ?? subjects[0]);
   const filtered = $derived(searchSubjects(subjects.filter(s => section === 'overview' || s.collection === section), query));
   const currentPage = $derived(Math.min(page, Math.max(0, Math.ceil(filtered.length / 20) - 1)));
   const visible = $derived(filtered.slice(currentPage * 20, (currentPage + 1) * 20));
@@ -93,34 +90,73 @@
   <a class="observer-skip" href="#workspace">Skip to workspace</a>
   <header class="observer-header">
     <a class="observer-brand" href="/" aria-label="Observatory home"><span aria-hidden="true">✧</span><div>Spellkave<small>Observatory</small></div></a>
-    <div class="observer-world"><span class="observer-label">World</span><strong>{observation?.name ?? targetName ?? 'No source'}</strong></div>
-    <div class="observer-source"><span class="observer-dot"></span><div>{source === 'file' ? sourceName : connectionState.status}<small>{source === 'file' ? 'Authored file · no live connection' : 'Anonymous connection · received rows only'}</small></div></div>
-    <input type="file" hidden bind:this={input} accept=".toml" aria-label="Manifest file" onchange={event => { const file = event.currentTarget.files?.[0]; event.currentTarget.value = ''; if (file) onFile(file); }}/>
-    <button class="observer-open" onclick={() => input.click()}>＋ Open manifest</button>
+    {#if targetName}<div class="observer-world"><span class="observer-label">World</span><strong>{targetName}</strong></div>{/if}
+    {#if observation}<div class="observer-source"><span class="observer-dot"></span>Connected</div>{/if}
   </header>
-  <div class="observer-study"><span class="observer-label">World observer</span><span>{observation?.origin === 'live' ? observation.clock.length ? observation.clock.map(clock => `Tick ${clock.tick}`).join(' · ') : 'Clock unavailable' : 'Authored state · no runtime history'}{observation?.partial ? ' · Partial source' : ''}</span>
-    <div class="observer-source-actions"><button onclick={onExample}>Bundled example</button>{#if targetName}{#if source === 'file'}<button onclick={onConnect}>Connect to {targetName}</button>{:else}<button onclick={onDisconnect}>Return to file</button>{#if connectionState.status !== 'ready' && connectionState.status !== 'connecting'}<button onclick={onReconnect}>Reconnect</button>{/if}{/if}{/if}</div>
+  {#if !observation}
+    <main id="workspace" class="observer-entry" aria-live="polite">
+      <p class="observer-label">{targetName ?? 'Observatory'}</p>
+      {#if !targetName}
+        <h1>No world configured</h1>
+        <p>This Observatory needs a world address and database name.</p>
+      {:else if connectionState.status === 'choose'}
+        <h1>Choose a public view</h1>
+        {#each connectionState.readers ?? [] as option}
+          <button onclick={() => onReader?.(option.id)}>
+            <strong>{option.name} · {option.id}</strong>
+            <small>{describePublicReader(option).join(' · ')}</small>
+          </button>
+        {/each}
+      {:else if connectionState.status === 'connecting'}
+        <h1>Connecting…</h1>
+        <button onclick={onDisconnect}>Cancel</button>
+      {:else if connectionState.status === 'disconnected'}
+        <h1>Disconnected</h1>
+        <button onclick={onConnect}>Connect to {targetName}</button>
+      {:else}
+        <h1>{connectionState.status === 'closed' ? 'No public views available' : 'World data is unavailable'}</h1>
+        <p>{connectionState.status === 'closed' ? 'This world has no published views.' : 'The connection to this world could not be established or was interrupted.'}</p>
+        <button onclick={onReconnect}>Reconnect</button>
+      {/if}
+    </main>
+  {:else}
+  <div class="observer-study"><span class="observer-label">World observer</span><span>{observation.clock.map(clock => `Tick ${clock.tick}`).join(' · ') || (reader && !reader.clock ? 'Clock outside this view' : 'Clock unavailable')}{observation.partial ? ' · Partial view' : ''}</span>
+    {#if connectionState.readers?.length}
+      <select aria-label="Public view" value={connectionState.selected ?? ''} onchange={event => onReader?.(event.currentTarget.value)}>
+        <option value="" disabled>Choose a public view</option>
+        {#each connectionState.readers as reader}
+          <option value={reader.id}>{reader.name} · {reader.id}</option>
+        {/each}
+      </select>
+    {/if}
+    <div class="observer-source-actions"><button onclick={onDisconnect}>Disconnect</button></div>
   </div>
-  {#if error}<p role="alert">{error}</p>{/if}
-  {#if loading}<p role="status">Reading the source through the SDK…</p>{/if}
   <div class="observer-workspace" id="workspace">
     <aside class="observer-navigation" aria-label="Explore the world">
       <p class="observer-label">Explore</p>
       <button aria-current={section === 'overview' ? 'page' : undefined} class:active={section === 'overview'} onclick={() => navigate('overview')}><span class="observer-nav-icon" aria-hidden="true">◎</span><span>Overview<small>Follow the connections</small></span></button>
       {#each observation?.collections ?? [] as collection}<button aria-current={section === collection ? 'page' : undefined} class:active={section === collection} onclick={() => navigate(collection)}><span class="observer-nav-icon" aria-hidden="true">◇</span><span>{words(collection)}<small>{(counts.get(collection) ?? 0)} {(counts.get(collection) ?? 0) === 1 ? 'source entry' : 'source entries'}</small></span></button>{/each}
-      <div class="observer-scope"><span class="observer-label">Source & scope</span><p>{source === 'file' ? 'This file only. Includes and dependencies are not resolved.' : 'Counts cover received rows. Zero can mean restricted visibility. Event history is outside this view.'}</p><details><summary>Coverage</summary>{#each observation?.coverage ?? [] as coverage}<p><strong>{words(coverage.family)}</strong><small>{coverage.state}{coverage.reason ? ` · ${coverage.reason}` : ''}</small></p>{:else}<p>No coverage available.</p>{/each}</details></div>
+      <div class="observer-scope"><span class="observer-label">Source & scope</span><p>Counts cover received rows. Zero can mean restricted visibility. Event history is outside this view.</p><details><summary>Coverage</summary>{#each observation?.coverage ?? [] as coverage}<p><strong>{words(coverage.family)}</strong><small>{coverage.state}{coverage.reason ? ` · ${coverage.reason}` : ''}</small></p>{:else}<p>No coverage available.</p>{/each}</details></div>
     </aside>
     <main class="observer-main">
       <label class="observer-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search the source" placeholder="Search names, descriptions, tags and fields…" bind:value={query} oninput={() => page = 0}/><span class="observer-search-scope">{section === 'overview' ? 'All entries' : words(section)}</span></label>
-      <div class="observer-heading"><p class="observer-label">{observation?.name ?? 'World observer'} / {words(section)}</p><h1>{section === 'overview' ? observation?.name ?? 'Choose a source' : words(section)}</h1></div>
-      {#if !observation}<p>{source === 'live' ? connectionState.status === 'connecting' ? 'Waiting for the configured world.' : 'World data is unavailable. Reconnect or return to the authored file.' : loading ? 'Preparing the source.' : 'Open a manifest to explore its contents.'}</p>{:else}
+      <div class="observer-heading"><p class="observer-label">{observation?.name ?? 'World observer'} / {words(section)}</p><h1>{section === 'overview' ? observation.name : words(section)}</h1></div>
+      {#if reader && observation}
+        <div class="observer-public-scope">
+          <span class="observer-label">Public view · {reader.id}</span>
+          <strong>{reader.name}</strong>
+          <p>Scope at connection · {describePublicReader(reader).join(' · ')}</p>
+        </div>
+      {/if}
         {#if section === 'overview' && !query}
-          <p class="observer-intro">{observation.origin === 'file' ? 'Follow the objects and their declared relationships in this authored source.' : 'Follow links between visible records. A missing link may mean the other record is outside your view.'}</p>
+          <p class="observer-intro">Follow links between visible records. A missing link may mean the other record is outside your view.</p>
           <div class="observer-summary">{#each observation.collections as collection}<button onclick={() => navigate(collection)}><span class="observer-label">{words(collection)}</span><strong>{(counts.get(collection) ?? 0)}</strong><small>Explore entries <span>→</span></small></button>{/each}</div>
         {/if}
-        <section class="observer-context" aria-label="Source context"><div class="observer-context-head"><h2>{query ? 'Search results' : section === 'overview' ? 'Source relationships' : words(section)}</h2><div class="observer-switch" aria-label="Presentation"><button aria-pressed={view === 'context'} onclick={() => view = 'context'}>Context</button><button aria-pressed={view === 'map'} onclick={() => view = 'map'}>Map</button></div></div>
+        <section class="observer-context" aria-label="Source context"><div class="observer-context-head"><h2>{query ? 'Search results' : view === 'map' ? 'Map' : section === 'overview' ? 'Source relationships' : words(section)}</h2><div class="observer-switch" aria-label="Presentation"><button aria-pressed={view === 'context'} onclick={() => view = 'context'}>Context</button><button aria-pressed={view === 'map'} onclick={() => view = 'map'}>Map</button></div></div>
           {#if view === 'map'}
-            {#if mapContext && source === 'live' && connectionState.status === 'ready'}
+            {#if connectionState.status === 'ready' && 'regions' in connectionState.frame}
+              <PublicMap frame={connectionState.frame} onSelect={selectRecord}/>
+            {:else if mapContext && connectionState.status === 'ready'}
               <MapPanel {...mapContext} frame={connectionState.frame} onSelect={selectRecord}/>
             {:else}
             <div class="observer-map-placeholder"><span aria-hidden="true">◇</span><h3>No map source configured</h3><p>A spatial view requires a map gateway and world context.</p><small>The shared map component is available through the package dependency. No positions are inferred from relationships.</small></div>
@@ -134,7 +170,6 @@
           {/if}
         </section>
         {#if section === 'overview' && !query}<section class="observer-browse"><div class="observer-section-heading"><h2>Explore the source</h2><span class="observer-label">{subjects.length} entries</span></div><div class="observer-results">{#each subjects.slice(0, 6) as subject}<button onclick={() => choose(subject, true)}><span><small>{words(subject.collection)} / {words(subject.kind)}</small><strong>{subject.label}</strong></span><span aria-hidden="true">→</span></button>{/each}</div></section>{/if}
-      {/if}
     </main>
     <aside class="observer-inspector" aria-label="Selection" tabindex="-1" bind:this={inspector}>
       {#if selected}<p class="observer-label">Selection / {words(selected.kind)}</p><h2>{selected.label}</h2>{#if selected.description}<div class="observer-description"><Markdown source={selected.description}/></div>{/if}
@@ -148,7 +183,8 @@
       {:else}<p class="observer-label">Selection</p><h2>Explore an entry</h2><p class="observer-description">Select an object to read its source description, properties and relationships.</p><button class="observer-explain" bind:this={helpTrigger} onclick={openDocumentation}>Browse documentation ↗</button>{/if}
     </aside>
   </div>
-  <div class="observer-footer">{#if observation?.attribution}<span><a href={observation.attribution.source} target="_blank" rel="noopener noreferrer">{observation.attribution.title} · {observation.attribution.author}</a> · <a href={observation.attribution.licenseUrl} target="_blank" rel="noopener noreferrer">{observation.attribution.license}</a></span>{/if}<span>{source === 'file' ? 'Files stay in this browser.' : 'Anonymous connection. This viewer sends no game actions.'}</span><span>Source → objects → relationships → records → explanation</span></div>
+  <div class="observer-footer">This viewer sends no game actions.</div>
+  {/if}
   {#if help}<section class="observer-docs" aria-label="Documentation"><div class="observer-docs-heading"><div><p class="observer-label">Explain the selection</p><h2 tabindex="-1" bind:this={helpHeading}>Meaning & documentation</h2></div><button onclick={closeHelp}>Close ×</button></div>
     <p class="observer-caption">Package reference, independent of world state. Guides: {documentationVersions.authorTools} · Manifest: {documentationVersions.worldManifest} · API: {documentationVersions.bindings}. These versions describe the packaged contracts, not feature availability in the selected world.</p>
     {#if docsState === 'error'}<p role="alert">Documentation could not be loaded.</p><button onclick={loadDocumentation}>Try again</button>{:else if !docs}<p role="status">Loading package documentation…</p>{:else}

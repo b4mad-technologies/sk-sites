@@ -5,7 +5,7 @@ import { format, indexWorld, project, readWorld } from './world/model';
 import type { Observation } from './observer/source';
 
 const sample = (): Observation => ({
-  name: 'Orbital workshop', origin: 'file', collections: ['places', 'instances', 'definitions', 'records'],
+  name: 'Orbital workshop', origin: 'live', collections: ['places', 'instances', 'definitions', 'records'],
   subjects: [
     { key: 'room', kind: 'place_nodes', collection: 'places', label: 'Dock', description: 'An orbital workshop.', fields: { pressure: 9 }, record: { node_id: 'dock', pressure: 9 }, tags: [] },
     { key: 'drone', kind: 'entities', collection: 'instances', label: 'Repair drone', description: 'An authored maintenance body.', fields: { temperature: 42, online: false }, record: { entity_key: 'drone', temperature: 42, online: false }, tags: ['maintenance'] },
@@ -13,9 +13,9 @@ const sample = (): Observation => ({
   ],
   relations: [{ from: 'drone', to: 'room', label: 'source_declared_relation' }], coverage: [], clock: [], partial: false,
 });
-const props = () => ({ observation: sample(), source: 'file' as const, sourceName: 'workshop.toml', loading: false, error: '',
+const props = () => ({ observation: sample(), targetName: 'workshop',
   connectionState: { status: 'disconnected' as const, frame: null },
-  onFile: vi.fn(), onExample: vi.fn(), onConnect: vi.fn(), onDisconnect: vi.fn(), onReconnect: vi.fn(),
+  onConnect: vi.fn(), onDisconnect: vi.fn(), onReconnect: vi.fn(),
 });
 afterEach(cleanup);
 
@@ -42,12 +42,12 @@ it('searches unknown record kinds and preserves exact integers in the raw view',
   expect(screen.getByText(/"exact": "9223372036854775807"/)).toBeTruthy();
 });
 
-it('clears stale source-local selection and shows unavailable live data without relabelling a file', async () => {
+it('clears stale source-local selection and shows unavailable live data without stale records', async () => {
   const { rerender } = render(Workspace, props());
-  await rerender({ ...props(), observation: undefined, source: 'live', connectionState: { status: 'unavailable', frame: null, reason: 'connection' } });
+  await rerender({ ...props(), observation: undefined, connectionState: { status: 'unavailable', frame: null, reason: 'connection' } });
   expect(screen.queryByText('Repair drone')).toBeNull();
   expect(screen.getByText(/World data is unavailable/)).toBeTruthy();
-  expect(screen.getByText('No coverage available.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Reconnect' })).toBeTruthy();
 });
 
 it('keeps an absent map source explicit instead of inventing spatial geometry', async () => {
