@@ -1,6 +1,6 @@
 ---
 title: "Spellkave Observatory"
-summary: "Build the anonymous static scenario viewer and explicitly enable same-origin snapshots."
+summary: "Inspect a world manifest, browse the SDK schema and test a local connection."
 kind: guide
 audience: [developer]
 quality: unverified
@@ -8,6 +8,40 @@ tags: [observatory, first-life, local-preview]
 ---
 
 # Spellkave Observatory
+
+## Inspect a world
+
+World opens the [First Cell manifest](https://github.com/b4mad-technologies/sk-content/blob/e7b498b70a54fe6d04ce0e02d93545f9f8bf8908/packages/spellkave-adventure-first-cell/fixtures/manifest.toml)
+by Spellkave contributors, reproduced unchanged under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Choose **Open manifest** to inspect another TOML file containing a bundle
+(up to 2 MB). The browser reads it locally and does not resolve includes or
+dependencies. Switch graphs to see one coordinate system at a time. Places
+without coordinates remain in the record list. Select a record to inspect
+its fields. An authored file describes initial values, which may differ from
+the state after play.
+
+Schema searches 98 public tables and 125 views. A definition describes the
+shape of data. The rows available to a particular caller depend on the world
+and the view. To regenerate the catalogue, run `node scripts/observatory/catalogue.mjs`
+from the repository root with the matching released CLI on PATH or set
+SK_CLI to its absolute path. Generation uses the offline CLI reference.
+
+## Connect a local development world
+
+With a compatible local world already running, substitute its port and database.
+
+```sh
+VITE_OBSERVER_URL=http://127.0.0.1:46221 VITE_OBSERVER_DB=atlas-preview pnpm --filter @spellkave/observatory dev
+```
+
+Choose **Connect local world**. The browser uses the SDK without a supplied
+token or selected actor. It reads the clock and a subset of visible data
+covering graphs, places, edges, actors, entities, locations and object state.
+A disconnect clears those rows and restores the authored file. The control
+is limited to loopback in development. The public build opens the manifest
+and makes no hosted world connection.
+
+## Archive
 
 A standalone, public Svelte 5 / Vite observation viewer, using shared Spellkave
 tokens and buttons. A scenario supplies labelled values with optional units,

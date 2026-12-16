@@ -112,3 +112,11 @@ No world access or producer was used. Successful captures, freshness, stale
 last known state, rejection, recovery and cancellation remain covered by
 scenario/transport/component tests; this browser check proves the missing
 producer path against production serving, not an operating public feed.
+
+## 2026-12-16 World inspector
+
+An agent opened the authored First Cell map in a desktop browser and checked
+the layout at 390 CSS pixels. In a development build it connected directly
+through the SDK to an empty local SpacetimeDB world and observed world time.
+Stopping the database produced a connection warning and restored the
+authored manifest. Populated hosted data remains unverified.

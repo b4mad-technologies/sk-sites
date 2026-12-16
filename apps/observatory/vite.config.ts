@@ -11,6 +11,7 @@ export function localOptions(command: string, isPreview: boolean, optIn: string 
   const proxy: Record<string, { target: string }> = enabled
     ? { [snapshotPath]: { target: 'http://127.0.0.1:4391' } } : {};
   return {
+    optimizeDeps: { include: ['@spellkave/world-client'] },
     appType: 'mpa' as const,
     define: { __OBSERVATORY_LOCAL__: JSON.stringify(enabled), __OBSERVATORY_PUBLIC_LIVE__: JSON.stringify(liveEnabled) },
     server: {

@@ -40,3 +40,6 @@ minimumReleaseAgeExclude:
   - '@spellkave/world-map@0.3.0'
   - '@spellkave/world-model@0.3.0'
   - '@spellkave/docs-theme@0.4.0'
+  # Released from sk-sdk v0.7.3 (2e89d646), integrity checked against the lockfile.
+  - '@spellkave/world-client@0.7.3'
+  - '@spellkave/world-model@0.7.3'

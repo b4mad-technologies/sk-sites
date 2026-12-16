@@ -4,7 +4,7 @@ import { transferableAbortController } from 'node:util';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import { listenBridge } from '../../../scripts/observatory/serve.mjs';
-import App from './App.svelte';
+import App from './Archive.svelte';
 import Viewer from './Viewer.svelte';
 import { weather, validateWeather } from './scenarios/weather';
 import type { Scenario } from './scenario';

@@ -1,112 +1,76 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/svelte';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/svelte';
 import { afterEach, expect, it, vi } from 'vitest';
 import App from './App.svelte';
+import { format, indexWorld, project, readWorld } from './world/model';
+import schema from './world/catalogue.json';
 
-const now = Date.parse('2026-12-15T21:59:03.123Z');
-const snapshot = { schema: 1, observedAt: new Date(now).toISOString(), actors: 1, places: 1, energy: 1 };
-const response = (value: unknown) => ({ ok: true, json: async () => value }) as Response;
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
-it('defaults to offline replay and selects all five recorded moments', async () => {
-  const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
+it('opens an authored map and follows the state link without dispatching a request', async () => {
+  const fetcher = vi.fn();
+  vi.stubGlobal('fetch', fetcher);
   render(App);
-  expect(screen.queryByRole('button', { name: 'View local snapshots' })).toBeNull();
+  expect(screen.getByRole('heading', { name: 'First Cell' })).toBeTruthy();
+  expect(screen.queryByText('Connect local world')).toBeNull();
+  const inspector = within(screen.getByRole('region', { name: 'Selected record' }));
+  await fireEvent.click(inspector.getByRole('button', { name: /object state first_cell\/energy/ }));
+  expect(inspector.getByText('value_int')).toBeTruthy();
+  expect(inspector.getByText('0')).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  expect(screen.getByText('150%')).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', { name: 'Archive' }));
   expect(screen.getByText('Recorded', { exact: true })).toBeTruthy();
-  for (const [label, title] of [
-    ['Empty world', 'Before there was a pool.'], ['First cell', 'A small beginning.'],
-    ['First meal', 'A meal became a change.'], ['Meal refused', 'Full means full.'], ['Pool check', 'Still here. Still full.'],
-  ]) {
-    const button = screen.getByRole('button', { name: new RegExp(label!) });
-    await fireEvent.click(button);
-    expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('heading', { name: title })).toBeTruthy();
-  }
-  await fireEvent.click(screen.getByRole('button', { name: /Empty world/ }));
-  expect(screen.getByRole('img', { name: 'An empty field of view' })).toBeTruthy();
-  expect(screen.getByText('No cell recorded')).toBeTruthy();
   expect(fetcher).not.toHaveBeenCalled();
 });
 
-it('requires a viewer click even when local preview is enabled', () => {
-  const fetcher = vi.fn(); vi.stubGlobal('fetch', fetcher);
-  render(App, { localEnabled: true });
-  expect(screen.getByRole('button', { name: 'View local snapshots' }).getAttribute('aria-pressed')).toBe('false');
-  expect(fetcher).not.toHaveBeenCalled();
+it('indexes the entire documented release and searches column names', async () => {
+  const ids = schema.entries.map((e) => e.kind + '/' + e.id);
+  expect(new Set(ids).size).toBe(223);
+  expect(schema.entries.flatMap((e) => e.columns)).toHaveLength(1491);
+  expect(schema.entries.filter((e) => e.scope === 'Caller view')).toHaveLength(121);
+  render(App);
+  await fireEvent.click(screen.getByRole('button', { name: 'Schema' }));
+  await fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'current_body' } });
+  expect(screen.getByText('actor', { exact: true })).toBeTruthy();
+  expect(screen.getAllByText('current_body: U64').length).toBeGreaterThan(0);
 });
 
-it('shows fresh, stale, last known, recovery and replay with capture provenance', async () => {
-  vi.useFakeTimers(); vi.setSystemTime(now);
-  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response(snapshot));
-  vi.stubGlobal('fetch', fetcher);
-  render(App, { localEnabled: true });
-  await fireEvent.click(screen.getByRole('button', { name: 'View local snapshots' }));
-  await vi.advanceTimersByTimeAsync(0);
-  expect(screen.getByText('Fresh', { exact: true })).toBeTruthy();
-  expect(screen.getByText(`Captured ${snapshot.observedAt}`)).toBeTruthy();
-  await vi.advanceTimersByTimeAsync(91_000);
-  expect(screen.getByText('Stale', { exact: true })).toBeTruthy();
-  fetcher.mockRejectedValue(new Error('offline'));
-  await vi.advanceTimersByTimeAsync(14_000);
-  expect(screen.getByText('Last known', { exact: true })).toBeTruthy();
-  expect(screen.getByText(`Captured ${snapshot.observedAt}`)).toBeTruthy();
-  fetcher.mockResolvedValue(response({ ...snapshot, energy: 0, observedAt: new Date(now + 120_000).toISOString() }));
-  await vi.advanceTimersByTimeAsync(15_000);
-  expect(screen.getByText('Fresh', { exact: true })).toBeTruthy();
-  expect(screen.getByText('Empty reserve')).toBeTruthy();
-  await fireEvent.click(screen.getByRole('button', { name: /First meal/ }));
-  expect(screen.getByText('Recorded', { exact: true })).toBeTruthy();
-  expect(screen.getByText('Full reserve')).toBeTruthy();
-  const calls = fetcher.mock.calls.length;
-  await vi.advanceTimersByTimeAsync(30_000);
-  expect(fetcher).toHaveBeenCalledTimes(calls);
+it('keeps unplaced actors in records and large integers exact', () => {
+  const w = readWorld(
+    '[[bundles]]\nbundle_id="my"\n[[actors]]\nentity_key="my/b"\nname="B"\n[[unfamiliar]]\nvalue=9223372036854775807',
+  );
+  expect(w.placeFor(w.actors[0]!)).toBeUndefined();
+  expect(format(w.entries)).toContain('9223372036854775807');
+  expect(() => readWorld('bad')).toThrow();
+  expect(() => readWorld('a=1')).toThrow();
+  expect(indexWorld({ actors: [] }, 'empty').entries).toEqual([]);
 });
 
-it('labels unavailable data and its recorded fallback, then recovers', async () => {
-  vi.useFakeTimers(); vi.setSystemTime(now);
-  const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response({ ...snapshot, actors: 0 })).mockResolvedValue(response(snapshot));
-  vi.stubGlobal('fetch', fetcher);
-  render(App, { localEnabled: true });
-  await fireEvent.click(screen.getByRole('button', { name: 'View local snapshots' }));
-  await vi.advanceTimersByTimeAsync(0);
-  expect(screen.getByText('Unavailable', { exact: true })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Recorded readout' })).toBeTruthy();
-  expect(screen.getByText(/Showing recorded observation 5/)).toBeTruthy();
-  await vi.advanceTimersByTimeAsync(15_000);
-  expect(screen.getByText('Fresh', { exact: true })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Local readout' })).toBeTruthy();
+it('fits real coordinates and omits unpositioned nodes', () => {
+  const nodes = indexWorld(
+    {
+      place_nodes: [
+        { node_id: 'a', pos_x: -1, pos_y: 2 },
+        { node_id: 'b', pos_x: 1, pos_y: 2 },
+        { node_id: 'c', pos_x: 0, pos_y: 0, pos_present: false },
+      ],
+    },
+    'world',
+  ).places;
+  expect([...project(nodes)]).toEqual([
+    ['a', { x: 18, y: 50 }],
+    ['b', { x: 82, y: 50 }],
+  ]);
+  expect(project(nodes.slice(0, 1)).get('a')).toEqual({ x: 50, y: 50 });
 });
 
-it('keeps the original capture and stale age when the bridge returns 503 stale', async () => {
-  vi.useFakeTimers(); vi.setSystemTime(now);
-  const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(response(snapshot)).mockResolvedValue({
-    ok: false, status: 503, json: async () => ({ error: 'stale' }),
-  } as Response);
-  vi.stubGlobal('fetch', fetcher);
-  render(App, { localEnabled: true });
-  await fireEvent.click(screen.getByRole('button', { name: 'View local snapshots' }));
-  await vi.advanceTimersByTimeAsync(91_000);
-  expect(screen.getByText('Last known', { exact: true })).toBeTruthy();
-  expect(screen.getByText(`Captured ${snapshot.observedAt}`)).toBeTruthy();
-  expect(screen.getByText('Capture age: 1m 31s ago · stale')).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Local readout' })).toBeTruthy();
-});
-
-it('requires explicit public selection, rejects HTML, and stops reads on replay', async () => {
-  vi.useFakeTimers(); vi.setSystemTime(now);
-  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('<!doctype html><title>Fallback</title>', {headers: {'Content-Type': 'text/html'}}));
-  vi.stubGlobal('fetch', fetcher);
-  render(App, {publicLiveEnabled: true});
-  await vi.advanceTimersByTimeAsync(60_000);
-  expect(fetcher).not.toHaveBeenCalled();
-  await fireEvent.click(screen.getByRole('button', {name: 'View live snapshots'}));
-  await vi.advanceTimersByTimeAsync(0);
-  expect(screen.getByText('Unavailable', {exact: true})).toBeTruthy();
-  expect(screen.getByText(/Showing recorded observation 5/)).toBeTruthy();
-  fetcher.mockResolvedValue(response({...snapshot, observedAt: new Date(Date.now()).toISOString()}));
-  await vi.advanceTimersByTimeAsync(15_000);
-  expect(screen.getByRole('heading', {name: 'Live readout'})).toBeTruthy();
-  await fireEvent.click(screen.getByRole('button', {name: /First meal/}));
-  const count = fetcher.mock.calls.length;
-  await vi.advanceTimersByTimeAsync(60_000);
-  expect(fetcher).toHaveBeenCalledTimes(count);
+it('keeps the previous file after an invalid import', async () => {
+  const { container } = render(App);
+  const input = container.querySelector('input[type=file]')!;
+  await fireEvent.change(input, { target: { files: [{ size: 2_000_001 }] } });
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'First Cell' })).toBeTruthy();
 });

@@ -1,0 +1,3504 @@
+{
+  "cli": "0.7.3",
+  "bindings": "4.3.0",
+  "entries": [
+    {
+      "kind": "table",
+      "id": "config",
+      "group": "World and clock",
+      "scope": "Public table",
+      "summary": "Holds the settings of the world in a single row, whose `version` is `0`.",
+      "columns": [
+        "version: I32",
+        "world_name: String",
+        "operator_identity: Identity",
+        "event_retention_limit: U32",
+        "tick_interval_secs: U64",
+        "fiction_ms_per_tick: U64",
+        "interrupted_action_credit_decay_ticks: U64",
+        "condition_hook_retention_ticks: U64",
+        "world_instance_id: String = 0x00000000",
+        "min_tick_interval_secs: U64 = 0x0500000000000000",
+        "max_tick_interval_secs: U64 = 0x8051010000000000",
+        "autonomy_lane_index_ready: Bool = 0x00",
+        "applyset_ownership_index_ready: Bool = 0x00",
+        "max_seats_per_identity: U32 = 0x03000000",
+        "world_slug: String = 0x00000000",
+        "reset_count: U64 = 0x0000000000000000",
+        "last_reset_at: Option<Timestamp> = 0x01"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "id_allocation_counter",
+      "group": "World and clock",
+      "scope": "Public table",
+      "summary": "One row per counter from which the server takes the numbers of three kinds of generated ID, with the number that it takes next.",
+      "columns": [
+        "namespace: String",
+        "next_seq: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "world_tick_timer",
+      "group": "World and clock",
+      "scope": "Public table",
+      "summary": "One row while the scheduled tick loop of the world is on, and no row while it is off.",
+      "columns": [
+        "scheduled_id: U64",
+        "scheduled_at: (Interval(TimeDuration) | Time(Timestamp))",
+        "armed_at: Timestamp"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "world_time",
+      "group": "World and clock",
+      "scope": "Public table",
+      "summary": "One row, with the `id` `0`, that holds the world clock: the number of the current tick and the time of the last advance.",
+      "columns": [
+        "id: I32",
+        "tick: U64",
+        "last_tick_at: Timestamp"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "actor",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row per actor: the one who acts in the world through a body, and the link from an identity binding to that body.",
+      "columns": [
+        "actor_id: U64",
+        "name: String",
+        "current_body: U64",
+        "created_at_tick: U64",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "identity_gate_reject",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "Exposes the schema of identity-gate rejection attempts without a durable rejection history.",
+      "columns": [
+        "id: U64",
+        "tick: U64",
+        "issuer: String",
+        "audience: String",
+        "reason: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "seat",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row per actor that the world offered as a player seat when the server last refreshed the actor's row.",
+      "columns": [
+        "actor_id: U64",
+        "entity_id: U64",
+        "name: String",
+        "embodied: Bool",
+        "claimed: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "seat_admin_event",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row per recorded call of `r_revoke_seat`, `r_reassign_seat` or `r_bind_actor_identity`.",
+      "columns": [
+        "id: U64",
+        "tick: U64",
+        "actor_id: U64",
+        "action: String",
+        "reason: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "trusted_identity_audience",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row per token audience that the operator has listed as trusted.",
+      "columns": [
+        "audience: String",
+        "required_client_id: Option<String> = 0x01"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "trusted_identity_issuer",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row per token issuer that the operator has listed as trusted for sign-in.",
+      "columns": [
+        "issuer: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "world_identity_policy",
+      "group": "Actors, seats and control",
+      "scope": "Public table",
+      "summary": "One row for the persistent admission mode of this world, with `id` `0`.",
+      "columns": [
+        "id: U8",
+        "hosted: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "capability_definition",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "One row per capability that the world defines.",
+      "columns": [
+        "capability_id: String",
+        "bundle_id: String",
+        "actor_kind: String",
+        "display_name: String",
+        "description: String",
+        "default_visibility: VisibilityClass"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "capability_definition_tag",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a capability definition.",
+      "columns": [
+        "key: String",
+        "capability_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "condition_capability_extent_grant",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "Each row lets a condition supply a capability over an extent to the entity that has the condition.",
+      "columns": [
+        "key: String",
+        "condition_definition_id: String",
+        "capability_id: String",
+        "extent_kind_ref: String",
+        "extent_ref: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "extent_kind_definition",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "One row per kind of extent that a grant can name in its `extent_kind_ref`.",
+      "columns": [
+        "kind_id: String",
+        "resolution_shape: ExtentResolutionShape",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "role_aggregation",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "One row per role and bundle: the capabilities that the bundle adds to the role.",
+      "columns": [
+        "key: String",
+        "role_id: String",
+        "bundle_id: String",
+        "description: String",
+        "capability_ids: Array<String>"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "role_definition",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "One row per role that a role binding can give to a subject.",
+      "columns": [
+        "role_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "description: String",
+        "capability_ids: Array<String>"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "tag_capability_grant",
+      "group": "Roles and capabilities",
+      "scope": "Public table",
+      "summary": "One row per rule that pairs a tag with a capability for the entities that carry the tag.",
+      "columns": [
+        "key: String",
+        "tag: String",
+        "capability_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per entity: a body, an item, an object or any other thing in the world.",
+      "columns": [
+        "entity_id: U64",
+        "entity_def_id: String",
+        "name: String",
+        "kind: String",
+        "created_at_tick: U64",
+        "quantity: U64",
+        "owned_by_entity_id: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per entity definition: the template that entities are created from.",
+      "columns": [
+        "entity_def_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "lineage_id: String",
+        "affordance_seed_id: String",
+        "on_consume_consequence_id: String",
+        "on_destroy_consequence_id: String",
+        "grants_capability_while_equipped: String",
+        "grants_capability_while_present_in_location: String",
+        "slot_compatibility_predicate: String",
+        "on_equip_consequence_id: String",
+        "on_unequip_consequence_id: String",
+        "stackable: Bool",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_equip_modifier",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row links an entity definition to a modifier template for whoever has an entity of that definition equipped.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "modifier_template_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_initial_capability",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row names a capability that the server gives to a new entity of an entity definition on some creation paths.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "capability_id: String",
+        "bundle_id: String",
+        "extent_kind_ref: String = 0x00000000",
+        "extent_ref: String = 0x00000000"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_initial_condition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row names a condition that the server puts on a new entity of an entity definition on some creation paths.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "condition_definition_id: String",
+        "duration_ticks: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_initial_containment",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row names entities of a second definition that the server puts inside a new entity of an entity definition on some creation paths.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "contained_entity_def_id: String",
+        "quantity: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_initial_equipment",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row names an item of a second definition that the server equips in one slot of a new entity of an entity definition on some creation paths.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "equipped_entity_def_id: String",
+        "slot_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_initial_state",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row names a state value that the server gives to a new entity of an entity definition on some creation paths.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "state_id: String",
+        "value: DslValue",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_item_dsl_source",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row gives an entity definition one named expression that a rule can read from an item of that definition.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "slot: String",
+        "source: String",
+        "expr: DslExpression",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_definition_tag",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an entity definition.",
+      "columns": [
+        "key: String",
+        "entity_def_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_description",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per entity that has an authored description, with the text of the description.",
+      "columns": [
+        "entity_id: U64",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_port_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Port vocabulary: declares which entity-kinds have which named ports.",
+      "columns": [
+        "row_id: U64",
+        "entity_def_id: String",
+        "slot_id: String",
+        "direction: EntityPortDirection",
+        "accepts_tag_predicate: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_resource_bound",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per entity and resource that has a lower and an upper bound of its own.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "resource_definition_id: String",
+        "min_value: I64",
+        "max_value: I64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "equipment_slot_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per equipment slot that the world defines.",
+      "columns": [
+        "slot_id: String",
+        "bundle_id: String",
+        "label: String",
+        "default_compatibility_predicate: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "machine_production_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row holds production settings for one entity definition, which the module does not use.",
+      "columns": [
+        "entity_def_id: String",
+        "production_consequence_id: String",
+        "required_ticks: U64",
+        "input_port_slot: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "object_state_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per kind of state that an entity or another target can have.",
+      "columns": [
+        "state_id: String",
+        "bundle_id: String",
+        "target_kind: String",
+        "display_name: String",
+        "default_visibility: VisibilityClass",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "object_state_definition_tag",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an object state definition.",
+      "columns": [
+        "key: String",
+        "state_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "resource_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "One row per resource, a named number that an entity can have, with its bounds.",
+      "columns": [
+        "resource_definition_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "value_kind: String",
+        "min_value: I64",
+        "max_value: I64",
+        "recovery_rule: String",
+        "initial_value: Option<I64>",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "resource_definition_tag",
+      "group": "Entities, inventory and state",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a resource definition.",
+      "columns": [
+        "key: String",
+        "resource_definition_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "composition_rule",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per rule for combining modifiers that apply to the same value.",
+      "columns": [
+        "rule_id: String",
+        "kind_tag: CompositionRuleKindTag",
+        "target: String",
+        "param_a: String",
+        "param_b: String",
+        "description: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "condition_definition",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per condition definition: a kind of condition that the server can put on a target.",
+      "columns": [
+        "condition_definition_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "stacking_rule: String",
+        "remove_time_policy: String",
+        "gate_predicate: DslExpression",
+        "gate_predicate_source: String",
+        "modifier_template_id: String",
+        "hooks: Array<ConditionHook>",
+        "observable: Bool",
+        "grants_capability_while_active: Array<String>",
+        "suppresses_capability_while_active: Array<String>",
+        "implies: Array<String>",
+        "claim_lock: Bool = 0x00",
+        "claim_contended_outcome_id: String = 0x00000000"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "condition_definition_description",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per condition definition that has a description, with that text.",
+      "columns": [
+        "condition_definition_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "condition_definition_tag",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a condition definition.",
+      "columns": [
+        "key: String",
+        "condition_definition_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "condition_remove_policy_definition",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per removal policy: the predicate that decides which other conditions leave a target together with a condition that is removed.",
+      "columns": [
+        "policy_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "remove_predicate: DslExpression",
+        "remove_predicate_source: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "modifier_target_definition",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per modifier target: a value that modifiers can change, with the rule for combining the modifiers that name it.",
+      "columns": [
+        "target_id: String",
+        "shape: ModifierTargetShape",
+        "display_name: String",
+        "bundle_id: String",
+        "roll_axis: Option<RollAxis> = 0x01"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "modifier_template",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per modifier template: a predicate and an expression that give a modifier for one modifier target.",
+      "columns": [
+        "modifier_template_id: String",
+        "bundle_id: String",
+        "applies_to: String",
+        "applies_to_target_id: String",
+        "display_name: String",
+        "predicate: DslExpression",
+        "predicate_source: String",
+        "modifier_expression: DslExpression",
+        "modifier_expression_source: String",
+        "priority: I32",
+        "delta_kind: ModifierDeltaTag",
+        "replace_template_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "modifier_template_tag",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a modifier template.",
+      "columns": [
+        "key: String",
+        "modifier_template_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "stacking_discipline_definition",
+      "group": "Conditions and modifiers",
+      "scope": "Public table",
+      "summary": "One row per stacking discipline: the rule for a condition that is applied again to a target that already has it from the same source.",
+      "columns": [
+        "discipline_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "stack_count_outcome: DslExpression",
+        "expires_at_tick_outcome: DslExpression",
+        "stack_count_outcome_source: String",
+        "expires_at_tick_outcome_source: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "metadata_namespace_definition",
+      "group": "World event log, knowledge and traces",
+      "scope": "Public table",
+      "summary": "One row per metadata namespace that a bundle registers.",
+      "columns": [
+        "key: String",
+        "namespace: String",
+        "audience: String",
+        "bundle_id: String",
+        "description: String",
+        "set_at_tick: U64",
+        "on_demand: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "trace_kind_definition",
+      "group": "World event log, knowledge and traces",
+      "scope": "Public table",
+      "summary": "One row per trace kind that is defined in the world.",
+      "columns": [
+        "kind_id: String",
+        "bundle_id: String",
+        "location_kinds: String",
+        "description: String",
+        "schema_json: String",
+        "perceptible_for_ticks: Option<U64>",
+        "kernel_role: Option<TraceKindRole> = 0x01"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "anchor_kind_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per kind of spatial anchor, which says how the server reads the ID of an anchor of that kind.",
+      "columns": [
+        "kind_id: String",
+        "resolution_shape: AnchorResolutionShape",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "area_shape_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per area shape that a manifest has declared.",
+      "columns": [
+        "shape_id: String",
+        "bundle_id: String",
+        "geometry: AreaGeometry",
+        "parameter_schema_json: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "coordinate_kind_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per kind of coordinate that a substrate can use.",
+      "columns": [
+        "coordinate_kind_id: String",
+        "bundle_id: String",
+        "encoding: CoordinateEncoding",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "distance_metric_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per distance metric: a named rule for the distance between two cells of a grid.",
+      "columns": [
+        "metric_id: String",
+        "metric_shape: DistanceMetricShape",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "location_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per named location that a manifest defines.",
+      "columns": [
+        "location_def_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "parent_def: String",
+        "cell_res10: U64",
+        "cell_res7: U64",
+        "cell_res4: U64",
+        "interior_graph_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "movement_default",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per default traversal requirement that is declared for a bundle or for one place graph.",
+      "columns": [
+        "row_id: U64",
+        "bundle_id: String",
+        "place_graph_id: String",
+        "mode_id: String",
+        "affordance_template_id: String",
+        "bindings_json: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "place_edge_affordance",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per traversal requirement that is declared for the place edge with a given `edge_key`.",
+      "columns": [
+        "key: String",
+        "edge_key: String",
+        "affordance_template_id: String",
+        "bindings_json: String",
+        "mode_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "pose_component_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per manifest-defined pose component, with the unit of its value.",
+      "columns": [
+        "component_id: String",
+        "bundle_id: String",
+        "unit: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "spatial_state_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per kind of environment state that a place can have, with the type of its value.",
+      "columns": [
+        "state_id: String",
+        "bundle_id: String",
+        "value_type: DslValueType",
+        "writer_policy: String",
+        "freshness_rule: String",
+        "merge_rule: String",
+        "lod_policy: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "substrate_definition",
+      "group": "Places and movement",
+      "scope": "Public table",
+      "summary": "One row per substrate, the kind of space that a place graph or place node lies in.",
+      "columns": [
+        "substrate_id: String",
+        "bundle_id: String",
+        "coordinate_kind_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "action_definition",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per action that an entity can attempt.",
+      "columns": [
+        "action_id: String",
+        "bundle_id: String",
+        "required_capability: String",
+        "on_success: String",
+        "on_failure: String",
+        "resolution_mode: ActionResolutionMode",
+        "resolution_predicate_source: String",
+        "resolution_reads_target: Bool",
+        "resolution_scope: String",
+        "non_steering: Bool",
+        "display_name: String",
+        "cost_time_ms: U64",
+        "session_def_id: String",
+        "resumable: Bool",
+        "reaction_eligibility: String",
+        "reaction_window_ms: U64",
+        "reaction_trigger: String",
+        "self_eligible: Bool",
+        "self_only: Bool",
+        "spends_channel: String",
+        "description: String = 0x00000000",
+        "no_contact: Bool = 0x00"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "action_definition_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an action definition.",
+      "columns": [
+        "key: String",
+        "action_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "affordance_template",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per affordance template, which pairs a niche and a capability with a predicate and an outcome template.",
+      "columns": [
+        "template_id: String",
+        "bundle_id: String",
+        "niche_id: String",
+        "capability_id: String",
+        "display_name: String",
+        "predicate: DslExpression",
+        "predicate_source: String",
+        "outcome_template_id: String",
+        "range_m: F32",
+        "locality_class: LocalityClass",
+        "spends_channel: String",
+        "recharges_on: String",
+        "composes: Array<String>",
+        "predicate_state_inputs: Array<String>",
+        "predicate_condition_inputs: Array<String>",
+        "reads_occupancy: Bool",
+        "description: String",
+        "movement_cost_expression_source: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "affordance_template_participant",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row declares that an affordance template takes the item in one equipment slot of the acting entity as a participant with a role.",
+      "columns": [
+        "key: String",
+        "template_id: String",
+        "role_id: String",
+        "slot_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "audience_kind_definition",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per kind of audience that a prompt definition can name in its `audience_kind_ref`.",
+      "columns": [
+        "audience_kind_id: String",
+        "resolution_shape: AudienceResolutionShape",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "consequence_template",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per consequence template: a named list of changes to the world.",
+      "columns": [
+        "template_id: String",
+        "bundle_id: String",
+        "effect_refs_csv: String",
+        "traces_json: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "consequence_template_frame_write",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per operation in the ordered list of operations of a consequence template.",
+      "columns": [
+        "key: String",
+        "template_id: String",
+        "ordinal: U32",
+        "frame_write_json: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "effect_definition",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per effect that a consequence template can apply by name.",
+      "columns": [
+        "effect_def_id: String",
+        "bundle_id: String",
+        "primitives_csv: String",
+        "parameters_schema_json: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "effect_definition_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an effect definition.",
+      "columns": [
+        "key: String",
+        "effect_def_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "niche_definition",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per niche, which an affordance template names in its `niche_id`.",
+      "columns": [
+        "niche_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "description: String",
+        "predicate: DslExpression",
+        "predicate_source: String",
+        "provider: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "niche_definition_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a niche definition.",
+      "columns": [
+        "key: String",
+        "niche_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per outcome graph: a set of nodes and guarded edges that the server walks to select outcome templates.",
+      "columns": [
+        "outcome_graph_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "root_node_id: String",
+        "max_depth: U32",
+        "max_nodes: U32",
+        "max_draws: U32"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph_edge",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per edge of an outcome graph, from one node to another, with the guard that decides whether a walk may follow it.",
+      "columns": [
+        "outcome_graph_edge_id: String",
+        "outcome_graph_id: String",
+        "from_node_id: String",
+        "to_node_id: String",
+        "guard_predicate: DslExpression",
+        "guard_predicate_source: String",
+        "authored_order: U32"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph_edge_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an edge of an outcome graph.",
+      "columns": [
+        "key: String",
+        "outcome_graph_edge_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph_node",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per node of an outcome graph.",
+      "columns": [
+        "outcome_graph_node_id: String",
+        "outcome_graph_id: String",
+        "node_id: String",
+        "outcome_template_id: String",
+        "terminal: Bool",
+        "authored_order: U32"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph_node_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a node of an outcome graph.",
+      "columns": [
+        "key: String",
+        "outcome_graph_node_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_graph_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an outcome graph.",
+      "columns": [
+        "key: String",
+        "outcome_graph_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_template",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per outcome template: an outcome expression together with the descriptors of the interaction it belongs to.",
+      "columns": [
+        "outcome_template_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "outcome_expression: DslExpression",
+        "outcome_expression_source: String",
+        "manipulation_action_id: String",
+        "communication_speech_act_id: String",
+        "movement_descriptor: String",
+        "sense_query_kind: String",
+        "sense_visibility: VisibilityClass",
+        "consequence_template_id: String",
+        "discovery_validated: Bool",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "outcome_template_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to an outcome template.",
+      "columns": [
+        "key: String",
+        "outcome_template_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "prompt_definition",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per prompt definition, a rule by which a speaker opens a prompt with a fixed set of responses.",
+      "columns": [
+        "prompt_def_id: String",
+        "bundle_id: String",
+        "source_selector: String",
+        "open_predicate_source: String",
+        "response_action_ids: Array<String>",
+        "audience_kind_ref: String",
+        "trace_window_ticks: U64",
+        "contract_version: U32",
+        "locality_class: LocalityClass",
+        "accepts_global_storm: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "roll_table",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per roll table: a named set of weighted entries.",
+      "columns": [
+        "roll_table_id: String",
+        "bundle_id: String",
+        "display_name: String",
+        "result_kind: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "roll_table_entry",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "One row per entry of a roll table, with its weight.",
+      "columns": [
+        "roll_table_entry_id: String",
+        "roll_table_id: String",
+        "authored_order: U32",
+        "weight: U32",
+        "result_ref: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "roll_table_entry_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a roll table entry.",
+      "columns": [
+        "key: String",
+        "roll_table_entry_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "roll_table_tag",
+      "group": "Actions and outcomes",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a roll table.",
+      "columns": [
+        "key: String",
+        "roll_table_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "combat_grid_blueprint",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per template for the grid of places that the server creates when it opens a session.",
+      "columns": [
+        "blueprint_id: String",
+        "bundle_id: String",
+        "width: U32",
+        "height: U32",
+        "topology: String",
+        "cell_size_m: F32",
+        "edge_affordance_template_id: String",
+        "edge_affordance_bindings_json: String",
+        "edge_overrides_json: String",
+        "distance_metric_id: Option<String> = 0x01",
+        "accepts_stacked_occupancy: Bool = 0x00",
+        "cell_shape_id: String",
+        "elevation_component_id: Option<String> = 0x01"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "economy_channel_definitions",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per economy channel: a pool of fiction time that a body spends actions from.",
+      "columns": [
+        "id: String",
+        "bundle_id: String",
+        "pool_ms_per_round: U64",
+        "resets_on: String",
+        "off_turn_eligible: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "entity_status",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per entity that has a status record, saying whether a session keeps the entity busy.",
+      "columns": [
+        "entity_id: U64",
+        "busy_in_session_kind: Option<String>",
+        "busy_in_session_id: Option<U64>"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "interrupted_action_credit",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per interruption of a session that came from an action, recorded when a call closes the session as `abandoned`, holding the ticks of progress that a later start of the same action can take over.",
+      "columns": [
+        "progress_id: U64",
+        "actor_ref: String",
+        "action_id: String",
+        "target_ref: TargetRef",
+        "progress_ticks: U64",
+        "recorded_at_tick: U64",
+        "expires_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "move_template",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per kind of move that `r_session_move` can make in a session.",
+      "columns": [
+        "template_id: String",
+        "bundle_id: String",
+        "legality_pred: String",
+        "state_transform_json: String",
+        "visibility_delta: String",
+        "emits_traces_json: String",
+        "terminal_consequence: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "move_template_tag",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a move template.",
+      "columns": [
+        "key: String",
+        "template_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "session_definition",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per kind of session that the server can open.",
+      "columns": [
+        "session_def_id: String",
+        "bundle_id: String",
+        "participants_pred: String",
+        "busy_allow_pred: String",
+        "busy_break_pred: String",
+        "initial_state: String",
+        "legal_moves_csv: String",
+        "turn_rule: String",
+        "visibility_policy: String",
+        "termination_pred: String",
+        "on_terminate: String",
+        "stakes_required: String",
+        "winner_predicate: String",
+        "turn_scheduler_id: String",
+        "round_duration_ms: U64",
+        "auto_join_on_targeting: Bool",
+        "combat_grid_blueprint_id: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "session_definition_tag",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "Each row gives one tag to a session definition.",
+      "columns": [
+        "key: String",
+        "session_def_id: String",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "session_turn_eligibility",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per session definition that has a rule for which participants take a turn.",
+      "columns": [
+        "session_def_id: String",
+        "bundle_id: String",
+        "predicate_source: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "turn_scheduler",
+      "group": "Sessions, turns and budgets",
+      "scope": "Public table",
+      "summary": "One row per turn scheduler, which a session definition names to give its sessions a turn order.",
+      "columns": [
+        "id: String",
+        "bundle_id: String",
+        "scheduler_kind: SchedulerKind",
+        "order_roll_source: String",
+        "active: Bool"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "dsl_macro_definition",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "One row per macro of the expression language that a manifest defines.",
+      "columns": [
+        "macro_id: String",
+        "bundle_id: String",
+        "return_type: DslValueType",
+        "parameters_json: String",
+        "body_source: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "manifest_apply_digest",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "One row per digest of a manifest apply that completed.",
+      "columns": [
+        "manifest_digest: String",
+        "applied_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "manifest_apply_outcome",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "Records the result of a scheduled manifest apply.",
+      "columns": [
+        "apply_id: U64",
+        "digest: String",
+        "ok: Bool",
+        "code: String",
+        "message: String",
+        "applied_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "mod_bundle",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "One row per bundle that is registered in the world, with its name, author, version and dependencies.",
+      "columns": [
+        "bundle_id: String",
+        "display_name: String",
+        "author: String",
+        "version: String",
+        "depends_on: String",
+        "description: String",
+        "tag_prefixes: Array<TagPrefixDeclarationMirror>",
+        "allow_flat_tags: Bool",
+        "default_extent_shape_id: String",
+        "default_extent_params_json: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "tag_value_definition",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "Bundle-owned, description-only exact member of a declared tag vocabulary.",
+      "columns": [
+        "tag: String",
+        "prefix: String",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "table",
+      "id": "validation_finding",
+      "group": "Bundles and manifests",
+      "scope": "Public table",
+      "summary": "One row per finding from the latest `validate_mod_bundle` call for each `validated_bundle_id`.",
+      "columns": [
+        "finding_id: U64",
+        "validated_bundle_id: String",
+        "run_id: U64",
+        "severity: String",
+        "check_name: String",
+        "offending_row: String",
+        "offending_field: String",
+        "message: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "clock_pacer",
+      "group": "World and clock",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner the record of the last call that paced the world clock, and no row to any other caller.",
+      "columns": [
+        "id: U8",
+        "op: PaceOp",
+        "event_id: U64",
+        "pacer_body: U64",
+        "tick: U64",
+        "timestamp: Timestamp"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_pace_time",
+      "group": "World and clock",
+      "scope": "Caller view",
+      "summary": "Returns the detail rows of all `Manual(PaceTime)` events to the operator or assigned world owner, and no row to any other caller.",
+      "columns": [
+        "event_id: U64",
+        "op: PaceOp",
+        "pacer_body_entity_id: U64",
+        "paused: Bool",
+        "tick_interval_secs: U64",
+        "stepped_ticks: U32",
+        "changed: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "schema_version",
+      "group": "World and clock",
+      "scope": "Shared view",
+      "summary": "Returns the API schema version of the running world module, as one row.",
+      "columns": [
+        "version: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "world_owner",
+      "group": "World and clock",
+      "scope": "Caller view",
+      "summary": "Returns the publisher-assigned owner of this world, if one is configured.",
+      "columns": [
+        "id: U8",
+        "identity: Identity",
+        "issuer: String",
+        "subject: String",
+        "assigned_at: Timestamp"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "actor_control_transition",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the log of the transitions that took, returned or recovered an actor, one row per recorded transition: to the operator or assigned world owner every row, to another caller the rows of its own calls.",
+      "columns": [
+        "id: U64",
+        "actor_id: U64",
+        "generation: U64",
+        "transition: String",
+        "requested_by: Identity",
+        "request_id: String",
+        "reason: String",
+        "at_micros: I64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "actor_driver_control",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the driver control rows that the caller may see, one row per actor, with the driver token of the actor and whether the actor is held.",
+      "columns": [
+        "actor_id: U64",
+        "body_entity_id: U64",
+        "world_instance_id: String",
+        "generation: U64",
+        "held: Bool",
+        "holder: Option<Identity>",
+        "tombstone: Bool",
+        "last_request_id: Option<String>",
+        "last_transition: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "actor_identity",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the caller's own identity bindings: one row per actor that the caller's identity is bound to.",
+      "columns": [
+        "key: String",
+        "actor_id: U64",
+        "identity: Identity",
+        "role: String",
+        "bound_at_tick: U64",
+        "connection_id: Option<ConnectionId>",
+        "provenance: IdentityProvenance",
+        "assigned_by: Option<U64>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_actor_body_swapped",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each body swap whose previous or new body is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "actor_id: U64",
+        "previous_body_entity_id: U64",
+        "new_body_entity_id: U64",
+        "consequence_template_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_steering",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns, for events the caller receives in `world_event`, which body acted and which actor steered it, when the server recorded the caller's identity for the act, the body is in the caller's impersonation reach or the caller is the operator or assigned world owner.",
+      "columns": [
+        "event_id: U64",
+        "body_entity_id: U64",
+        "steered_by_actor_id: Option<U64>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "hosted_service_identity",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Lists explicitly admitted service identities that bypass hosted token admission.",
+      "columns": [
+        "identity: Identity",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "identity_role_connection",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the provenance of connection-derived role bindings.",
+      "columns": [
+        "binding_id: String",
+        "identity: Identity",
+        "connection_id: ConnectionId",
+        "rule_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "identity_role_rule",
+      "group": "Actors, seats and control",
+      "scope": "Caller view",
+      "summary": "Returns the configured rules that map token claims to connection-derived roles.",
+      "columns": [
+        "rule_id: String",
+        "issuer: String",
+        "organization_id: String",
+        "claim_role: String",
+        "role_id: String",
+        "extent_kind_ref: String",
+        "extent_ref: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "capability",
+      "group": "Roles and capabilities",
+      "scope": "Caller view",
+      "summary": "Returns the capabilities that the caller may see: each one whose `visibility` is `Public` or `Local`, and the others on entities in the caller's read scope as far as their `visibility` allows.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "capability_id: String",
+        "source: String",
+        "source_args_hash: String",
+        "granted_at_tick: U64",
+        "expires_at_tick: Option<U64>",
+        "bundle_id: String",
+        "visibility: VisibilityClass",
+        "extent_ref: String",
+        "extent_kind_ref: String",
+        "elevation_class: VisibilityClass"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "grant_inventory",
+      "group": "Roles and capabilities",
+      "scope": "Caller view",
+      "summary": "Returns, for each role, which of the topmost place graphs, the bundles and the extents of the caller's own capabilities the caller may bind the role over, with one header row per role.",
+      "columns": [
+        "protocol_version: U32",
+        "role_id: String",
+        "extent_kind_ref: String",
+        "extent_ref: String",
+        "can_bind: Bool",
+        "expansion_member: Bool",
+        "expansion_complete: Bool",
+        "world_instance_id: String",
+        "observed_tick: U64",
+        "publisher: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "role_binding",
+      "group": "Roles and capabilities",
+      "scope": "Caller view",
+      "summary": "Returns the role bindings of which the caller is the subject and those it may manage, and every role binding to the operator or assigned world owner.",
+      "columns": [
+        "binding_id: String",
+        "bundle_id: String",
+        "subject: String",
+        "role_id: String",
+        "extent_kind_ref: String",
+        "extent_ref: String",
+        "expires_at_tick: Option<U64>",
+        "description: String",
+        "presence_entity_id: U64",
+        "realised_at_tick: Option<U64>",
+        "subject_actor_id: Option<U64>",
+        "handover_note: Option<String>",
+        "incarnation: String",
+        "revision: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "role_binding_hand_over_context",
+      "group": "Roles and capabilities",
+      "scope": "Caller view",
+      "summary": "Returns one row per role binding that the caller may manage, and to the operator or assigned world owner one row per role binding of the world, at most 128 rows, with the values a hand-over of the binding must state and the pending requests, scheduled jobs and held actors that concern the binding.",
+      "columns": [
+        "binding: RoleBinding",
+        "authority_digest: String",
+        "merged_role_digest: String",
+        "source_tick: U64",
+        "pending_requests: Array<PendingRequest>",
+        "scheduled_jobs: Array<PendingJob>",
+        "coverage: Array<PendingCoverage>",
+        "held_blockers: Array<DriverControlObservation>",
+        "held_status: String",
+        "clock_paused: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "role_binding_transfer",
+      "group": "Roles and capabilities",
+      "scope": "Caller view",
+      "summary": "Returns the receipts of role binding hand-overs that the caller may see, one row per hand-over that gave a role binding a new `subject`.",
+      "columns": [
+        "key: String",
+        "request_id: String",
+        "binding_id: String",
+        "presence_entity_id: U64",
+        "old_subject: String",
+        "new_subject: String",
+        "applied_by: Identity",
+        "applied_via: Array<String>",
+        "tick: U64",
+        "reason: String",
+        "incarnation: String",
+        "old_revision: U64",
+        "new_revision: U64",
+        "old_digest: String",
+        "new_digest: String",
+        "merged_role_digest: String",
+        "request_digest: String",
+        "parties: Array<Identity>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "entity_containment",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the containment rows below the bodies that the caller directly controls and below the entities it reaches with internal read access, or no rows when a limit is exceeded.",
+      "columns": [
+        "entity_id: U64",
+        "container_id: U64",
+        "slot_id: String",
+        "direction: String",
+        "inserted_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "entity_equipment_slot",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the occupied equipment slots of each entity in the caller's read scope.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "slot_id: String",
+        "equipped_entity_id: U64",
+        "equipped_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "entity_tag",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the tags that entities have themselves: all of them to the operator or assigned world owner, and to another caller those of the entities in its scene read scope, or none when these are more than 10,000 rows.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "entity_tag_coverage",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns one row that says whether `entity_tag` is complete for the caller.",
+      "columns": [
+        "status: String",
+        "projection_version: U32"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_create_entity",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Manual(CreateEntity)` event whose new entity is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "entity_id: U64",
+        "name: String",
+        "place_node_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_resource_delta",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ResourceDelta)` event whose affected or acting entity is in the caller's read scope, with an empty `new_value` column when only the acting entity is.",
+      "columns": [
+        "event_id: U64",
+        "entity_id: U64",
+        "resource_id: String",
+        "delta: I64",
+        "new_value: Option<I64>",
+        "template_id: String",
+        "source_entity_ref: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_spawn_entity_definition",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Manual(SpawnEntityDefinition)` event whose new entity is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "entity_id: U64",
+        "entity_def_id: String",
+        "place_node_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "object_state",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the states that the caller may read, as the visibility of each state and the caller's relation to the state's owner decide.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_id: String",
+        "state_id: String",
+        "value: DslValue",
+        "source_template_id: String",
+        "set_at_tick: U64",
+        "expires_at_tick: U64",
+        "owner_body_entity_id: U64",
+        "visibility: VisibilityClass",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "owned_object_state",
+      "group": "Entities, inventory and state",
+      "scope": "Caller view",
+      "summary": "Returns the states, as far as the caller may read them, of the bodies that the caller directly controls and of the entities inside those bodies.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_id: String",
+        "state_id: String",
+        "value: DslValue",
+        "source_template_id: String",
+        "set_at_tick: U64",
+        "expires_at_tick: U64",
+        "owner_body_entity_id: U64",
+        "visibility: VisibilityClass",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "condition_boundary_expiry",
+      "group": "Conditions and modifiers",
+      "scope": "Caller view",
+      "summary": "Returns the instructions to remove a condition at a boundary of an entity in the caller's read scope.",
+      "columns": [
+        "target_condition_row_id: U64",
+        "owner_actor: U64",
+        "boundary_id: String",
+        "armed_at_window_ms: U64",
+        "out_of_session_due_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_condition_delta",
+      "group": "Conditions and modifiers",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ConditionDelta)` event whose affected entity or recorded source is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "entity_id: U64",
+        "condition_definition_id: String",
+        "applied: Bool",
+        "source_entity_ref: String",
+        "template_id: String",
+        "expires_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "modifier",
+      "group": "Conditions and modifiers",
+      "scope": "Caller view",
+      "summary": "Returns the modifiers that the caller may see: each one whose `visibility` is `Public` or `Local`, and the others on entities in the caller's read scope as far as their `visibility` allows.",
+      "columns": [
+        "modifier_id: String",
+        "applies_when_json: String",
+        "affects_what: String",
+        "affects_what_target_id: String",
+        "delta_kind: String",
+        "delta_value_i64: I64",
+        "delta_value_str: String",
+        "source: String",
+        "source_args_hash: String",
+        "source_priority: I32",
+        "inscribed_at_tick: U64",
+        "expires_at_tick: Option<U64>",
+        "bundle_id: String",
+        "owner_body_entity_id: U64",
+        "visibility: VisibilityClass"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "target_condition",
+      "group": "Conditions and modifiers",
+      "scope": "Caller view",
+      "summary": "Returns the conditions on targets that the caller may read, as the visibility of each condition and the caller's relation to its target and its source decide.",
+      "columns": [
+        "row_id: U64",
+        "target_kind: TargetKind",
+        "target_id: U64",
+        "condition_definition_id: String",
+        "source_id: String",
+        "target_body_entity_id: U64",
+        "source_body_entity_id: U64",
+        "visibility: VisibilityClass",
+        "parent_row_id: Option<U64>",
+        "applied_at_tick: U64",
+        "expires_at_tick: U64",
+        "stack_count: U32",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_action_recharge_fired",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ActionRechargeFired)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "actor: U64",
+        "affordance: String",
+        "boundary: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_boundary_fired",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(BoundaryFired)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "boundary: String",
+        "owner: U64",
+        "source: String",
+        "window: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_channel_spend",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ChannelSpend)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "actor: U64",
+        "channel: String",
+        "cost_ms: U64",
+        "remaining_ms: U64",
+        "window: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_channel_window_refresh",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ChannelWindowRefresh)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "actor: U64",
+        "boundary: String",
+        "window: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_deferral_closed",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns event detail rows for deferral requests the operator or assigned world owner resolved or the scheduler expired.",
+      "columns": [
+        "event_id: U64",
+        "request_id: U64",
+        "subject_body_entity_id: U64",
+        "closure: DeferralClosure"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_frame",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(Frame)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "action_id: String",
+        "template_id: Option<String>",
+        "session_id: Option<U64>",
+        "outcome: FrameOutcome",
+        "terminal: Bool",
+        "cost_time_ms: Option<U64>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_session_close",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(SessionClose)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "session_id: U64",
+        "final_lifecycle: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_session_move",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(SessionMove)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "session_id: U64",
+        "move_template_id: String",
+        "lifecycle: String",
+        "terminal: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_session_open",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(SessionOpen)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "session_id: U64",
+        "session_def_id: String",
+        "originating_action_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_turn_end",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(TurnEnd)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "actor_id: U64",
+        "turn: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_turn_start",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(TurnStart)` event delivered to the caller.",
+      "columns": [
+        "event_id: U64",
+        "actor_id: U64",
+        "turn: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "metadata_attachment",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the metadata attachments that this caller may read and that the two views for every caller leave out.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_ref: String",
+        "namespace: String",
+        "payload_json: String",
+        "audience: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64",
+        "on_demand: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "notable_events",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns notable event headers, including autonomy headers for the operator or assigned world owner.",
+      "columns": [
+        "id: U64",
+        "tick: U64",
+        "timestamp: Timestamp",
+        "kind: EventKind",
+        "summary: Option<String>",
+        "notable: Bool",
+        "request_id: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observed_container_content",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the contents of containers as the entities in the caller's read scope last observed them.",
+      "columns": [
+        "key: String",
+        "perceiver_entity_id: U64",
+        "container_entity_id: U64",
+        "entity_id: U64",
+        "name: String",
+        "quantity: U64",
+        "entity_def_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observed_container_coverage",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns, for each container whose contents an entity in the caller's read scope has observed, whether the observed listing is complete.",
+      "columns": [
+        "key: String",
+        "perceiver_entity_id: U64",
+        "container_entity_id: U64",
+        "revision: String",
+        "complete: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observer_knowledge",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns which entities the entities in the caller's read scope know.",
+      "columns": [
+        "knowledge_id: U64",
+        "observer_entity_id: U64",
+        "known_entity_id: U64",
+        "learned_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observer_place_knowledge",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns which place nodes the entities in the caller's read scope know.",
+      "columns": [
+        "knowledge_id: U64",
+        "observer_entity_id: U64",
+        "known_node_id: String",
+        "learned_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observer_state_knowledge",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns which state rows the entities in the caller's read scope have discovered.",
+      "columns": [
+        "row_id: U64",
+        "observer_entity_id: U64",
+        "state_key: String",
+        "learned_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "observer_trace_knowledge",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns which traces the entities in the caller's read scope know, each with the content it had when the entity learned it.",
+      "columns": [
+        "knowledge_id: U64",
+        "observer_entity_id: U64",
+        "known_trace_id: U64",
+        "content: String",
+        "learned_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "public_metadata_attachment",
+      "group": "World event log, knowledge and traces",
+      "scope": "Shared view",
+      "summary": "Returns the metadata attachments that every caller may read and whose `on_demand` is `false`.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_ref: String",
+        "namespace: String",
+        "payload_json: String",
+        "audience: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64",
+        "on_demand: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "public_reference_metadata",
+      "group": "World event log, knowledge and traces",
+      "scope": "Shared view",
+      "summary": "Returns the metadata attachments that every caller may read and whose `on_demand` is `true`.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_ref: String",
+        "namespace: String",
+        "payload_json: String",
+        "audience: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64",
+        "on_demand: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "trace",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the existing traces known to bodies in the caller's read scope.",
+      "columns": [
+        "trace_id: U64",
+        "kind: String",
+        "location_kind: String",
+        "location_ref: String",
+        "payload_json: String",
+        "inscribed_at: U64",
+        "expires_at: Option<U64>",
+        "inscribed_by: String",
+        "visibility: VisibilityClass",
+        "bundle_id: String",
+        "event_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "world_event",
+      "group": "World event log, knowledge and traces",
+      "scope": "Caller view",
+      "summary": "Returns the header row of each world event that the server delivers to the caller, by a rule that depends on the event's `kind`.",
+      "columns": [
+        "id: U64",
+        "tick: U64",
+        "timestamp: Timestamp",
+        "kind: EventKind",
+        "summary: Option<String>",
+        "notable: Bool",
+        "request_id: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "actor_spatial_location",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the stored position of each body the caller directly controls, of each entity those bodies reach, and of each entity in the same place node as one of them.",
+      "columns": [
+        "entity_id: U64",
+        "place_node_id: String",
+        "updated_at_tick: U64",
+        "bundle_id: String",
+        "selection_path: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "directly_controlled_actor_spatial_location",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the current place of each body that the caller directly controls and that has a stored position.",
+      "columns": [
+        "entity_id: U64",
+        "place_node_id: String",
+        "updated_at_tick: U64",
+        "bundle_id: String",
+        "selection_path: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "entity_location",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the placement of each entity whose `place_node_id` is that of a body the caller directly controls or of an entity whose position the caller may see.",
+      "columns": [
+        "entity_id: U64",
+        "place_node_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "map_layer",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the map layers that the caller may see: the background images of place graphs.",
+      "columns": [
+        "map_layer_id: String",
+        "bundle_id: String",
+        "place_graph_id: String",
+        "display_name: String",
+        "asset_module: String",
+        "asset_path: String",
+        "source_kind: String",
+        "state: String",
+        "posture: String",
+        "image_width_px: U32",
+        "image_height_px: U32",
+        "grid_size_px: U32",
+        "grid_distance_m: F32",
+        "local_width_cells: F32",
+        "local_height_cells: F32",
+        "image_origin_x: F32",
+        "image_origin_y: F32",
+        "rotation_deg: F32",
+        "min_zoom: F32",
+        "max_zoom: F32"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "place_edge",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the directed place edges that the caller may see.",
+      "columns": [
+        "edge_id: U64",
+        "edge_key: String",
+        "bundle_id: String",
+        "place_graph_id: String",
+        "from_node_id: String",
+        "to_node_id: String",
+        "pose_dt_elevation: F32",
+        "pose_dt_elevation_present: Bool",
+        "substrate_crossing: Bool",
+        "cell_anchor: U64",
+        "cell_anchor_u: F32",
+        "cell_anchor_v: F32",
+        "cell_anchor_present: Bool",
+        "from_anchor_side: String",
+        "from_anchor_offset: F32",
+        "to_anchor_side: String",
+        "to_anchor_offset: F32",
+        "description: String",
+        "inherit_movement_default: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "place_graph_definition",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the place graph definitions that the caller may see, with the placement information visible to that caller.",
+      "columns": [
+        "place_graph_id: String",
+        "bundle_id: String",
+        "substrate_id: String",
+        "display_name: String",
+        "origin_cell_res10: U64",
+        "origin_cell_res7: U64",
+        "origin_cell_res4: U64",
+        "description: String",
+        "bearing: F32",
+        "metres_per_unit: F32",
+        "blueprint_id: String",
+        "parent_graph_id: String",
+        "anchor_node_id: String",
+        "is_ephemeral_instance: Bool",
+        "distance_metric_id: Option<String>",
+        "elevation_component_id: Option<String>",
+        "origin_east_m: F64",
+        "origin_north_m: F64",
+        "placement_node_id: String",
+        "anchor_side_bearings: Option<Array<AnchorSideBearing>>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "place_node",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns the place nodes that the caller may see.",
+      "columns": [
+        "node_id: String",
+        "bundle_id: String",
+        "place_graph_id: String",
+        "local_id: String",
+        "substrate_id: String",
+        "display_name: String",
+        "description: String",
+        "cell_res10: U64",
+        "cell_res7: U64",
+        "cell_res4: U64",
+        "pose_elevation: F32",
+        "pose_elevation_present: Bool",
+        "pos_x: I32",
+        "pos_y: I32",
+        "pos_present: Bool",
+        "extent_shape_id: String",
+        "extent_params_json: String",
+        "is_ephemeral: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "place_seal",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns every place seal to the operator or assigned world owner.",
+      "columns": [
+        "place_graph_id: String",
+        "bundle_id: String",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "place_seal_break",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns every break of a place seal to the operator or assigned world owner.",
+      "columns": [
+        "place_graph_id: String",
+        "broken_at_tick: U64",
+        "broken_by: U64",
+        "break_reason: String",
+        "event_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "scene_source",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns snapshots of empty place graphs that the caller may read in full, each with a digest.",
+      "columns": [
+        "graph_id: String",
+        "protocol_version: U32",
+        "world_instance_id: String",
+        "source_digest: String",
+        "snapshot_json: String",
+        "status: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "spatial_environment_state",
+      "group": "Places and movement",
+      "scope": "Caller view",
+      "summary": "Returns environment state values whose `visibility` admits the caller.",
+      "columns": [
+        "state_row_id: U64",
+        "bundle_id: String",
+        "target_ref: DslSpatialReference",
+        "target_kind: String",
+        "state_id: String",
+        "value: DslValue",
+        "visibility: VisibilityClass",
+        "updated_tick: U64",
+        "place_node_id: String",
+        "place_edge_id: U64",
+        "location_def_id: String",
+        "cell_res10: U64",
+        "cell_res7: U64",
+        "cell_res4: U64",
+        "substrate_id: String",
+        "place_edge_key: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "evaluation_provenance",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the server's records of how it resolved an action or a check, as far as the caller may read them.",
+      "columns": [
+        "provenance_id: String",
+        "kind: EvaluationProvenanceKind",
+        "status: EvaluationProvenanceStatus",
+        "subject_id: String",
+        "acting_identity: Identity",
+        "owner_body_entity_id: U64",
+        "visibility: VisibilityClass",
+        "selected_template_ids: Array<String>",
+        "expression_ids: Array<String>",
+        "stochastic_draws: Array<EvaluationStochasticDraw>",
+        "outcome_graph_ids: Array<String>",
+        "terminal_event_ids: Array<U64>",
+        "failure_kind: String",
+        "failure_detail: String",
+        "created_at_tick: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_apply_consequence",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(ApplyConsequence)` event that has one, when its recorded target or its acting entity is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "template_id: String",
+        "target_entity_id: Option<U64>",
+        "target_entity_ref: String",
+        "source_entity_ref: String",
+        "outcome: ApplyOutcome",
+        "frame_writes_count: U32",
+        "traces_inscribed_count: U32",
+        "modifiers_composed_count: U32",
+        "lane_binding_id: Option<String>",
+        "lane_capability_id: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_available_action",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the actions that the server last found available to each entity in the caller's read scope.",
+      "columns": [
+        "action_fact_id: String",
+        "perceiver_entity_id: U64",
+        "action_id: String",
+        "niche_ids: Array<String>",
+        "template_ids: Array<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_context",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the state of the manipulation context of each entity in the caller's read scope that has one.",
+      "columns": [
+        "perceiver_entity_id: U64",
+        "schema_version: U32",
+        "revision: U64",
+        "ready: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_contract",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns one row for each argument of `r_manipulate` that the server advertises, which is the single argument `participant_entity_ids`.",
+      "columns": [
+        "argument_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_observed_target",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the targets that the server last disclosed to each entity in the caller's read scope.",
+      "columns": [
+        "target_fact_id: String",
+        "perceiver_entity_id: U64",
+        "target_ref: TargetRef",
+        "niche_ids: Array<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_participant_binding",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the participants of each participant context that `manipulation_participant_context` delivers to the caller.",
+      "columns": [
+        "row_id: U64",
+        "context_id: U64",
+        "role_id: String",
+        "entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_participant_context",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the participant contexts that the server last worked out for each entity in the caller's read scope.",
+      "columns": [
+        "context_id: U64",
+        "perceiver_entity_id: U64",
+        "action_id: String",
+        "binding_count: U32"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manipulation_prompt",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the prompts that the server disclosed to each entity in the caller's read scope at the last refresh of that entity.",
+      "columns": [
+        "prompt_fact_id: String",
+        "perceiver_entity_id: U64",
+        "occurrence_id: U64",
+        "prompt_def_id: String",
+        "contract_version: U32",
+        "source_ref: String",
+        "response_action_ids: Array<String>",
+        "opened_at_tick: U64",
+        "consumed: Bool",
+        "audience_trace_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "prompt_consumption",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns which entities have answered which prompt occurrences, as far as the caller may see it.",
+      "columns": [
+        "row_id: U64",
+        "occurrence_id: U64",
+        "consumer_entity_id: U64",
+        "consumed_provenance_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "prompt_occurrence",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the prompt occurrences, open and closed, that an entity in the caller's read scope opened, was addressed by, or has answered.",
+      "columns": [
+        "occurrence_id: U64",
+        "prompt_def_id: String",
+        "contract_version: U32",
+        "response_action_ids: Array<String>",
+        "source_entity_id: U64",
+        "addressee_entity_id: U64",
+        "opened_at_tick: U64",
+        "opening_provenance_id: String",
+        "closed_at_tick: Option<U64>",
+        "audience_trace_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "spatial_niche_attachment",
+      "group": "Actions and outcomes",
+      "scope": "Caller view",
+      "summary": "Returns the niche attachments whose `visibility` admits the caller.",
+      "columns": [
+        "attachment_id: U64",
+        "bundle_id: String",
+        "target_ref: DslSpatialReference",
+        "target_kind: String",
+        "niche_id: String",
+        "visibility: VisibilityClass",
+        "condition: DslExpression",
+        "ecological_invariant: Bool",
+        "on_entry_action_id: String",
+        "on_entry_target_entity_id: U64",
+        "place_node_id: String",
+        "place_edge_id: U64",
+        "location_def_id: String",
+        "cell_res10: U64",
+        "cell_res7: U64",
+        "cell_res4: U64",
+        "substrate_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "affordance_recharge_state",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns, for each entity in the caller's read scope, the affordances that it cannot use again until a boundary fires.",
+      "columns": [
+        "row_id: U64",
+        "actor_id: U64",
+        "affordance_id: String",
+        "armed_at_window_ms: U64",
+        "fire_at_boundary: String",
+        "out_of_session_due_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "economy_channel_budget",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns, for each entity in the caller's read scope and each economy channel, what the server counts as spent by the entity and, where the server discloses it, what it has left.",
+      "columns": [
+        "actor_id: U64",
+        "channel_id: String",
+        "pool_ms_per_round: U64",
+        "resets_on: String",
+        "off_turn_eligible: Bool",
+        "current_window_start_ms: U64",
+        "spent_ms: U64",
+        "grant_ms: I64",
+        "effective_pool_ms: U64",
+        "remaining_ms: U64",
+        "remaining_disclosed: Bool",
+        "status: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "economy_channel_grant",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns, for each entity in the caller's read scope, the changes that consequences made to the size of its economy channel pools.",
+      "columns": [
+        "row_id: U64",
+        "actor_id: U64",
+        "channel_id: String",
+        "grant_ms: I64",
+        "window_start_ms: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "economy_channel_spend",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns, for each entity in the caller's read scope, what it has spent from each economy channel.",
+      "columns": [
+        "row_id: U64",
+        "actor_id: U64",
+        "channel_id: String",
+        "spent_ms: U64",
+        "window_start_ms: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_react",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns the detail row of each `Layer2(React)` event of a reaction window whose reacting or triggering body is in the caller's read scope.",
+      "columns": [
+        "event_id: U64",
+        "pending_id: U64",
+        "phase: ReactPhase",
+        "reactor_id: String",
+        "response_intent: String",
+        "committed_consequence_template: String",
+        "originating_actor: String",
+        "target_actor: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_resolution",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns the unresolved reaction windows in which an entity in the caller's read scope is one of the two parties.",
+      "columns": [
+        "pending_id: U64",
+        "originating_action_id: String",
+        "originating_actor: String",
+        "target_actor: String",
+        "computed_outcome_template: String",
+        "session_id: U64",
+        "window_opens_at_micros: U64",
+        "window_closes_at_micros: U64",
+        "depth: U64",
+        "bundle_id: String",
+        "act_place_node_id: Option<String>",
+        "lane: Option<FrameLane>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_resolution_reactor",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns, for the unresolved reaction windows, which entities may react and whether they have done so, as far as the caller may see it.",
+      "columns": [
+        "row_id: U64",
+        "pending_id: U64",
+        "entity_ref: String",
+        "reacted: Bool",
+        "selected_draw_index: Option<U32>",
+        "windowed_at: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_stochastic_resolution",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns the stored rolls of the unresolved reaction windows in which an entity in the caller's read scope is one of the two parties.",
+      "columns": [
+        "pending_id: U64",
+        "draws: Array<EvaluationStochasticDraw>",
+        "predicate_source: String",
+        "roll_bias_json: String",
+        "frozen_facts_json: String",
+        "commit_tail_json: String",
+        "original_provenance_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "session",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns each session that has a participant the caller directly controls or reaches through a grant with internal read access.",
+      "columns": [
+        "session_id: U64",
+        "session_def_id: String",
+        "lifecycle: String",
+        "current_actor: String",
+        "state_json: String",
+        "opened_by: String",
+        "opened_at: U64",
+        "last_advanced_at: U64",
+        "promoted_duration_ticks: U64",
+        "originating_action: String",
+        "originating_target: TargetRef",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "session_participant",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns every participant of each session that has a participant the caller directly controls or reaches through a grant with internal read access.",
+      "columns": [
+        "row_id: U64",
+        "session_id: U64",
+        "actor_id: String",
+        "ordinal: U32",
+        "joined_at: U64",
+        "pre_session_place_node_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "turn_state",
+      "group": "Sessions, turns and budgets",
+      "scope": "Caller view",
+      "summary": "Returns the turn record of the world, which names the session that owns the turn, if one does, and the body of the last recorded turn advance, to a caller with a body in turn scope or with a live grant that reaches an entity with internal read access.",
+      "columns": [
+        "id: I32",
+        "turn: U64",
+        "current_actor: U64",
+        "active_scheduler_id: String",
+        "scope_session_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "arbitration_fallback",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns the fallback outcomes of arbitration requests: all of them to the operator or assigned world owner, and to another caller those of the requests that `arbitration_request` delivers to it, or none when these are more than 10,000.",
+      "columns": [
+        "fallback_id: U64",
+        "request_id: String",
+        "reason: ArbitrationFallbackReason",
+        "selected_outcome_id: String",
+        "outcome_graph_id: String",
+        "selected_at_tick: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "arbitration_rejection",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns the rejections of answers to arbitration requests: all of them to the operator or assigned world owner, and to another caller those for the requests that `arbitration_request` delivers to it, or none when these are more than 10,000.",
+      "columns": [
+        "rejection_id: U64",
+        "request_id: String",
+        "response_id: String",
+        "responder_id: String",
+        "reason: ArbitrationRejectionReason",
+        "detail: String",
+        "rejected_at_tick: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "arbitration_request",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns arbitration requests in full: all of them to the operator or assigned world owner, and to another caller those whose `actor_id` is the decimal ID of one of its bodies, or none past a limit.",
+      "columns": [
+        "request_id: String",
+        "request_shape_id: String",
+        "actor_id: String",
+        "state: ArbitrationRequestState",
+        "visible_context: Array<ArbitrationVisibleFact>",
+        "allowed_outcomes: Array<ArbitrationAllowedOutcome>",
+        "created_at_tick: U64",
+        "expires_at_tick: U64",
+        "provenance_id: String",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "arbitration_response",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns the accepted answers to arbitration requests: all of them to the operator or assigned world owner, and to another caller those to the requests that `arbitration_request` delivers to it, or none when these are more than 10,000.",
+      "columns": [
+        "response_id: String",
+        "request_id: String",
+        "answer_kind: ArbitrationAnswerKind",
+        "selected_outcome_id: String",
+        "responder_id: String",
+        "answered_at_tick: U64",
+        "bundle_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "autonomy_job",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns every scheduled job of the world to the operator or assigned world owner, and no rows to any other caller.",
+      "columns": [
+        "job_id: String",
+        "bundle_id: String",
+        "frequency_ms: U64",
+        "next_fire_at_ms: Option<U64>",
+        "fire_at_boundary: String",
+        "owner_actor: U64",
+        "repeats_remaining: Option<U64>",
+        "subject: Option<U64>",
+        "anchor_place_node_id: Option<String>",
+        "requires_subject_alive: Bool",
+        "dsl_function: String",
+        "payload_json: String",
+        "priority: I32",
+        "enabled: Bool",
+        "source: String",
+        "description: String",
+        "notable: Bool",
+        "lane: Option<FrameLane>",
+        "lane_binding_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "control_continuation",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns the records of deferred work that the caller may see, one row per autonomy job, session or reaction window that has a record, with whether the work is tied to driver control and the cause of refusal that the server has stored for its `work_ref`.",
+      "columns": [
+        "work_ref: String",
+        "body_entity_id: U64",
+        "driver_originated: Bool",
+        "generation: Option<U64>",
+        "refusal: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "control_continuation_refusal",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner the refusal and classification record of deferred work, one row per `work_ref`; any other caller receives no row.",
+      "columns": [
+        "work_ref: String",
+        "reason: String",
+        "at_micros: I64",
+        "attempts: U64",
+        "classification_reason: Option<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "deferral_request",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns open deferral requests visible to the caller, including every request when the caller is the operator or assigned world owner.",
+      "columns": [
+        "request_id: U64",
+        "cause: DeferralCause",
+        "originating_intent: IntentSnapshot",
+        "reason: String",
+        "predicate_id: Option<String>",
+        "op_kind: Option<String>",
+        "opened_at: U64",
+        "timeout_at: U64",
+        "subject_body_entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_autonomy_job",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns the stored `Autonomy` event details to the operator or assigned world owner.",
+      "columns": [
+        "event_id: U64",
+        "job_id: String",
+        "dsl_function: String",
+        "disabled: Bool",
+        "error_kind: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_arbitration_fallback",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns, without the selected outcome, the fallbacks of the requests that `pending_arbitration_request` delivers to the caller, up to a limit.",
+      "columns": [
+        "fallback_id: U64",
+        "request_id: String",
+        "reason: ArbitrationFallbackReason",
+        "selected_at_tick: U64",
+        "payload_redacted: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_arbitration_rejection",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns, without their detail, the rejections of answers to the requests that `pending_arbitration_request` delivers to the caller, up to a limit.",
+      "columns": [
+        "rejection_id: U64",
+        "request_id: String",
+        "reason: ArbitrationRejectionReason",
+        "rejected_at_tick: U64",
+        "payload_redacted: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_arbitration_request",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns, without their content, the arbitration requests that the caller's authoring read grants with the `capability_id` `frontier.read_internal` admit, up to a limit.",
+      "columns": [
+        "request_id: String",
+        "state: ArbitrationRequestState",
+        "created_at_tick: U64",
+        "expires_at_tick: U64",
+        "payload_redacted: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_arbitration_response",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns, without the selected outcome, the answers to the requests that `pending_arbitration_request` delivers to the caller, up to a limit.",
+      "columns": [
+        "response_id: String",
+        "request_id: String",
+        "answer_kind: ArbitrationAnswerKind",
+        "answered_at_tick: U64",
+        "payload_redacted: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_autonomy_job",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns, without their content, the scheduled jobs that the caller's authoring read grants with the `capability_id` `frontier.read_internal` admit, up to a limit.",
+      "columns": [
+        "job_id: String",
+        "enabled: Bool",
+        "frequency_ms: U64",
+        "next_fire_at_ms: Option<U64>",
+        "repeats_remaining: Option<U64>",
+        "priority: I32",
+        "payload_redacted: Bool"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_context_coverage",
+      "group": "Arbitration and autonomy",
+      "scope": "Caller view",
+      "summary": "Returns one row with the state of the five views `pending_arbitration_request`, `pending_arbitration_response`, `pending_arbitration_rejection`, `pending_arbitration_fallback` and `pending_autonomy_job` for the caller: whether it may read them and whether they can lack rows.",
+      "columns": [
+        "family: String",
+        "status: String",
+        "payload_redacted: Bool",
+        "projection_version: U32"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "event_manifest_applied",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns the details of successful scheduled manifest applies to the operator or assigned world owner.",
+      "columns": [
+        "event_id: U64",
+        "apply_id: U64",
+        "digest: String",
+        "bundle_ids: Array<String>",
+        "row_count: U64",
+        "retraction_count: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manifest_apply_provenance",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns the records of who submitted a manifest apply: to the operator or assigned world owner every record, to any other caller the records of its own applies.",
+      "columns": [
+        "key: String",
+        "digest: String",
+        "status_view_key: U8",
+        "applied_by: Identity",
+        "applied_via: Array<String>",
+        "applied_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manifest_authored_entity",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns rows of the shape of `operator_manifest_authored_entity`: all of them to the operator or assigned world owner, and to another caller those of the entities in its scene read scope, in both cases none when they are more than 10,000.",
+      "columns": [
+        "manifest_key: String",
+        "bundle_id: String",
+        "entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manifest_authored_entity_coverage",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns one row that says whether `manifest_authored_entity` is complete for the caller.",
+      "columns": [
+        "status: String",
+        "projection_version: U32"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "manifest_export_result",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns the results of the manifest exports that the caller itself asked for with `r_export_manifest`.",
+      "columns": [
+        "bundle_id: String",
+        "asked_by: Identity",
+        "requested_at_tick: U64",
+        "manifest_json: String",
+        "status: String",
+        "row_count: U64",
+        "diagnostics: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "operator_manifest_applyset",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner one row for each applyset that the server remembers.",
+      "columns": [
+        "applyset: String",
+        "root_path: String",
+        "generation: U64",
+        "base_state: ApplysetBaseState",
+        "applied_at_tick: U64",
+        "bundle_ids: Option<Array<String>>",
+        "read_bucket: U8"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "operator_manifest_applyset_export_hash",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner the export hashes that clients submitted with the entries of an applyset.",
+      "columns": [
+        "row_ref: String",
+        "applyset: String",
+        "kind: String",
+        "key: String",
+        "export_hash: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "operator_manifest_applyset_ownership",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner, for each applyset that the server remembers, the bundles that own each thing the entries of the applyset name; every other caller receives no rows.",
+      "columns": [
+        "row_ref: String",
+        "applyset: String",
+        "kind: String",
+        "key: String",
+        "owners: Array<String>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "operator_manifest_applyset_part",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner the parts of each applyset as clients submitted them, each with the manifest rows listed for it.",
+      "columns": [
+        "part_row_id: U64",
+        "applyset: String",
+        "part_path: String",
+        "entries: Array<ApplysetEntry>"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "operator_manifest_authored_entity",
+      "group": "Bundles and manifests",
+      "scope": "Caller view",
+      "summary": "Returns to the operator or assigned world owner one row for each entity that the server created for an entity row of a manifest.",
+      "columns": [
+        "manifest_key: String",
+        "bundle_id: String",
+        "entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "pending_manifest_apply",
+      "group": "Bundles and manifests",
+      "scope": "Shared view",
+      "summary": "Returns the manifest apply that the server is carrying out, as one row that names its next step.",
+      "columns": [
+        "apply_id: U64",
+        "cursor: U64",
+        "digest: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_actor",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns up to 10,000 `actor` rows whose `current_body` is in the caller's authoring read scope.",
+      "columns": [
+        "actor_id: U64",
+        "name: String",
+        "current_body: U64",
+        "created_at_tick: U64",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_actor_spatial_location",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns the stored positions of the entities in the caller's authoring read scope that stand in a place node of that scope.",
+      "columns": [
+        "entity_id: U64",
+        "place_node_id: String",
+        "updated_at_tick: U64",
+        "bundle_id: String",
+        "selection_path: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_authored_entity",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns up to 10,000 rows of the shape of `operator_manifest_authored_entity` for the entities in the caller's authoring read scope.",
+      "columns": [
+        "manifest_key: String",
+        "bundle_id: String",
+        "entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_capability",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns, within fixed limits, the capabilities of the entities in the caller's authoring read scope, as far as the depth of each entity and the caller's authoring read grants allow.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "capability_id: String",
+        "source: String",
+        "source_args_hash: String",
+        "granted_at_tick: U64",
+        "expires_at_tick: Option<U64>",
+        "bundle_id: String",
+        "visibility: VisibilityClass",
+        "extent_ref: String",
+        "extent_kind_ref: String",
+        "elevation_class: VisibilityClass"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_coverage",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns eight rows that say, one for each kind of row, whether the `authoring_*` view of that kind is complete for the caller.",
+      "columns": [
+        "kind: String",
+        "status: String",
+        "projection_version: U32",
+        "scopes: Array<String>",
+        "read_depths: Array<AuthoringReadDepth>",
+        "bundle_scopes: Array<String>",
+        "tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns the `entity` rows of the entities in the caller's authoring read scope, except those of entities owned by an entity outside the scope.",
+      "columns": [
+        "entity_id: U64",
+        "entity_def_id: String",
+        "name: String",
+        "kind: String",
+        "created_at_tick: U64",
+        "quantity: U64",
+        "owned_by_entity_id: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity_containment",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns the containment rows in which the contained entity and its container are both in the caller's authoring read scope.",
+      "columns": [
+        "entity_id: U64",
+        "container_id: U64",
+        "slot_id: String",
+        "direction: String",
+        "inserted_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity_description",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns the `entity_description` rows of the entities in the caller's authoring read scope.",
+      "columns": [
+        "entity_id: U64",
+        "description: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity_equipment_slot",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns, within fixed limits, the equipment slots of the entities in the caller's authoring read scope whose equipped entity is in that scope too.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "slot_id: String",
+        "equipped_entity_id: U64",
+        "equipped_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity_location",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns the placements of the entities in the caller's authoring read scope that lie in a place node of that scope.",
+      "columns": [
+        "entity_id: U64",
+        "place_node_id: String"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_entity_tag",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns up to 10,000 of the tags that the entities in the caller's authoring read scope have themselves.",
+      "columns": [
+        "key: String",
+        "entity_id: U64",
+        "tag: String",
+        "bundle_id: String",
+        "source: String",
+        "set_at_tick: U64"
+      ]
+    },
+    {
+      "kind": "view",
+      "id": "authoring_object_state",
+      "group": "Scoped authoring views",
+      "scope": "Caller view",
+      "summary": "Returns, within fixed limits, the states that target the entities in the caller's authoring read scope, as far as the depth of each entity, the owner of the state and the kind of its value allow.",
+      "columns": [
+        "key: String",
+        "target_kind: String",
+        "target_id: String",
+        "state_id: String",
+        "value: DslValue",
+        "source_template_id: String",
+        "set_at_tick: U64",
+        "expires_at_tick: U64",
+        "owner_body_entity_id: U64",
+        "visibility: VisibilityClass",
+        "bundle_id: String"
+      ]
+    }
+  ]
+}
