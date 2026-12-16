@@ -11,6 +11,20 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-16 Preparing a public Observatory
+
+The standalone Observatory can now be built as static assets for anonymous
+visitors. It opens the reviewed replay without a login or snapshot requests.
+A separate build option exposes live snapshots, but the visitor still chooses
+when to read them. The viewer keeps recorded fallback and last known captures
+clearly labelled when a source fails.
+
+An AI coding agent added the asset configuration and source selection tests.
+Local Chromium checks exercised all five recorded moments, zero initial
+snapshot traffic, and an explicitly selected live view with a missing producer.
+The production asset server returned 404 for missing snapshot data, rather
+than application HTML. No producer, domain binding or deployment was added.
+
 ## 2026-12-15 The cell ate in a hosted world
 
 The player looked around the pool. The list of things in it was empty. Had we [lost the cell again](https://sites.docs.spellkave.com/devlog#2026-12-15-where-did-the-cell-go)?

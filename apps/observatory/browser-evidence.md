@@ -94,3 +94,21 @@ recorded replay, with no local-view button and zero snapshot requests.
 
 AI assistance authored the local viewer and tests and performed this browser
 review. The images show the application only and contain no raw world output.
+
+## Public production assets, 2026-12-16
+
+Chromium 158, isolated anonymous session, actual Vite production assets served
+by Wrangler 4.168.0 with the checked-in assets-only configuration:
+
+- Default production build: Recorded, no live button, zero snapshot resources.
+- Opt-in production build: initial replay still makes zero snapshot requests.
+  All five moments select their corresponding narrative and pressed state.
+- Explicit live selection: one same-origin snapshot request receives 404;
+  Unavailable retains the labelled fifth recorded observation. Returning to
+  replay stops reads (also covered by timed component tests).
+- Missing snapshot and unrelated route return HTTP 404 with no HTML fallback.
+
+No world access or producer was used. Successful captures, freshness, stale
+last known state, rejection, recovery and cancellation remain covered by
+scenario/transport/component tests; this browser check proves the missing
+producer path against production serving, not an operating public feed.

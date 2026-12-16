@@ -4,7 +4,7 @@
   import { freshness, type Scenario } from './scenario';
   import { watchSnapshots, type LocalState } from './transport';
 
-  let { scenario, localEnabled = false, configuration }: { scenario: Scenario; localEnabled?: boolean; configuration?: Snippet } = $props();
+  let { scenario, localEnabled = false, publicLiveEnabled = false, configuration }: { scenario: Scenario; localEnabled?: boolean; publicLiveEnabled?: boolean; configuration?: Snippet } = $props();
   // App keys each mount by adapter identity, resetting source and pending work.
   let selected = $state(untrack(() => (scenario.recordings?.length ?? 0) - 1));
   let mode = $state<'offline' | 'local'>('offline');
@@ -25,7 +25,7 @@
   const fallbackText = $derived(offlineFrame ? `Showing ${recording ? 'recorded observation ' + (selected + 1) : offlineFrame.label}.` : 'No offline observations are available.');
 
   $effect(() => {
-    if (mode !== 'local' || !localEnabled) return;
+    if (mode !== 'local' || !(localEnabled || publicLiveEnabled)) return;
     const stop = watchSnapshots(scenario.parseCapture, state => { local = state; now = Date.now(); });
     const clock = setInterval(() => { now = Date.now(); }, 1_000);
     return () => { stop(); clearInterval(clock); };
@@ -48,25 +48,25 @@
     <section class="view-controls" aria-label="Observation source">
       <div class="source-buttons">
         <Button variant={mode === 'offline' ? 'woven-primary' : 'woven-secondary'} aria-pressed={mode === 'offline'} onclick={() => { mode = 'offline'; }}>{scenario.offlineLabel}</Button>
-        {#if localEnabled}<Button variant={mode === 'local' ? 'woven-primary' : 'woven-secondary'} aria-pressed={mode === 'local'} onclick={() => { mode = 'local'; }}>View local snapshots</Button>{/if}
+        {#if localEnabled || publicLiveEnabled}<Button variant={mode === 'local' ? 'woven-primary' : 'woven-secondary'} aria-pressed={mode === 'local'} onclick={() => { mode = 'local'; }}>{publicLiveEnabled ? 'View live snapshots' : 'View local snapshots'}</Button>{/if}
       </div>
-      <p>{mode === 'local' ? 'Read-only local preview · checked every 15 seconds' : 'Offline view · explore at your own pace'}</p>
+      <p>{mode === 'local' ? `${publicLiveEnabled ? 'Read-only live snapshots' : 'Read-only local preview'} · checked every 15 seconds` : 'Offline view · explore at your own pace'}</p>
     </section>
     <div class="observation-grid" class:solo={!Illustration || !frame}>
       {#if Illustration && frame}<Illustration {frame}/>{/if}
       <section class="readout" aria-labelledby="readout-title">
-        <div class="readout-heading"><h2 id="readout-title" class="sk-label">{localSnapshot ? 'Local readout' : recording ? 'Recorded readout' : frame ? 'Offline readout' : 'No readout'}</h2><span class="status" data-state={status}>{status}</span></div>
+        <div class="readout-heading"><h2 id="readout-title" class="sk-label">{localSnapshot ? (publicLiveEnabled ? 'Live readout' : 'Local readout') : recording ? 'Recorded readout' : frame ? 'Offline readout' : 'No readout'}</h2><span class="status" data-state={status}>{status}</span></div>
         <div class="source-detail" role="status" aria-live="polite" aria-atomic="true">
           {#if mode === 'offline'}
             <p>{recording ? `Observation ${String(selected + 1).padStart(2, '0')} of ${String(recordings.length).padStart(2, '0')}` : frame?.label ?? 'No offline observations are available.'}</p>
             {#if frame?.recordedDate}<time datetime={frame.recordedDate}>{frame.recordedDate} · date recorded</time>{/if}
           {:else if local.availability === 'loading'}
-            <p>Waiting for the local bridge.</p><span>{fallbackText}</span>
+            <p>Waiting for the {publicLiveEnabled ? 'live source' : 'local bridge'}.</p><span>{fallbackText}</span>
           {:else if localSnapshot}
-            <p>{status === 'Last known' ? 'Local source unavailable. Keeping the last valid capture.' : status === 'Stale' ? 'This capture is older than 90 seconds.' : 'A recent capture from the local source.'}</p>
+            <p>{status === 'Last known' ? 'Snapshot source unavailable. Keeping the last valid capture.' : status === 'Stale' ? 'This capture is older than 90 seconds.' : 'A recent capture from the snapshot source.'}</p>
             <time datetime={localSnapshot.observedAt}>Captured {localSnapshot.observedAt}</time>
           {:else}
-            <p>Local source unavailable or invalid.</p><span>{fallbackText} The next check is automatic.</span>
+            <p>Snapshot source unavailable or invalid.</p><span>{fallbackText} The next check is automatic.</span>
           {/if}
         </div>
         {#if localSnapshot}<p class="capture-age">Capture age: {ageText}{freshness(localSnapshot, now) === 'stale' ? ' · stale' : ''}</p>{/if}
@@ -78,7 +78,7 @@
           </dl>
           {#if Detail}<Detail {frame}/>{/if}
           {#if frame.note}<div class="readout-note"><span class="sk-label">{localSnapshot ? 'About this view' : 'At this moment'}</span><h3 class="sk-title">{frame.note.title}</h3><p>{frame.note.text}</p></div>{/if}
-        {:else}<p class="empty-readout">No values to display. Select a source with observations or wait for a valid local capture.</p>{/if}
+        {:else}<p class="empty-readout">No values to display. Select a source with observations or wait for a valid capture.</p>{/if}
       </section>
     </div>
     {#if recordings.length}
@@ -94,7 +94,7 @@
     <aside class="reading-band" aria-labelledby="reading-title">
       <span class="reading-number sk-num" aria-hidden="true">i.</span>
       <div><h2 id="reading-title" class="sk-title">About this observation source</h2><p>{scenario.guide}</p></div>
-      <div class="reading-detail"><span class="sk-label">An honest record</span><p>{localEnabled ? 'Local snapshots are optional. Fresh means a capture is at most 90 seconds old. A failed check keeps the last valid readout, clearly labelled.' : 'The offline view makes no snapshot requests. Local preview is available only through an explicit development opt-in.'}</p></div>
+      <div class="reading-detail"><span class="sk-label">An honest record</span><p>{localEnabled || publicLiveEnabled ? 'Snapshots are optional. Fresh means a capture is at most 90 seconds old. A failed check keeps the last valid readout, clearly labelled.' : 'The offline view makes no snapshot requests. Snapshot viewing requires explicit configuration and selection.'}</p></div>
     </aside>
   </main>
   <footer><span class="wordmark">SPELLKAVE</span><p>{scenario.name} / Observatory</p><span class="sk-label">Read-only observations</span></footer>

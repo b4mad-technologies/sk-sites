@@ -90,3 +90,23 @@ it('keeps the original capture and stale age when the bridge returns 503 stale',
   expect(screen.getByText('Capture age: 1m 31s ago · stale')).toBeTruthy();
   expect(screen.getByRole('heading', { name: 'Local readout' })).toBeTruthy();
 });
+
+it('requires explicit public selection, rejects HTML, and stops reads on replay', async () => {
+  vi.useFakeTimers(); vi.setSystemTime(now);
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(new Response('<!doctype html><title>Fallback</title>', {headers: {'Content-Type': 'text/html'}}));
+  vi.stubGlobal('fetch', fetcher);
+  render(App, {publicLiveEnabled: true});
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(fetcher).not.toHaveBeenCalled();
+  await fireEvent.click(screen.getByRole('button', {name: 'View live snapshots'}));
+  await vi.advanceTimersByTimeAsync(0);
+  expect(screen.getByText('Unavailable', {exact: true})).toBeTruthy();
+  expect(screen.getByText(/Showing recorded observation 5/)).toBeTruthy();
+  fetcher.mockResolvedValue(response({...snapshot, observedAt: new Date(Date.now()).toISOString()}));
+  await vi.advanceTimersByTimeAsync(15_000);
+  expect(screen.getByRole('heading', {name: 'Live readout'})).toBeTruthy();
+  await fireEvent.click(screen.getByRole('button', {name: /First meal/}));
+  const count = fetcher.mock.calls.length;
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(fetcher).toHaveBeenCalledTimes(count);
+});

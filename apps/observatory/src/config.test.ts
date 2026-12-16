@@ -25,3 +25,18 @@ describe('explicit local development boundary', () => {
     for (const path of ['/observations/latest.json?world=other', '/observations/latest.json/more', '/observations/other.json', '/v1/account', '/observations/latestXjson']) expect(allowed.test(path)).toBe(false);
   });
 });
+
+describe('public assets boundary', () => {
+  it.each([undefined, '', '0', 'true', ' 1', '1 '])('keeps production replay without exact public opt-in: %s', value => {
+    expect(localOptions('build', false, '1', value).define.__OBSERVATORY_PUBLIC_LIVE__).toBe('false');
+  });
+  it('allows only explicit production live mode without a proxy or SPA fallback', () => {
+    const config = localOptions('build', false, '1', '1');
+    expect(config.define.__OBSERVATORY_PUBLIC_LIVE__).toBe('true');
+    expect(config.define.__OBSERVATORY_LOCAL__).toBe('false');
+    expect(config.appType).toBe('mpa');
+    expect(config.server.proxy).toEqual({});
+    expect(config.preview.proxy).toEqual({});
+    expect(localOptions('serve', false, undefined, '1').define.__OBSERVATORY_PUBLIC_LIVE__).toBe('false');
+  });
+});
