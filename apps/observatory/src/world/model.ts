@@ -33,15 +33,17 @@ export function indexWorld(doc: Row, name: string, connected = false) {
         text(row[field ?? '']) ||
         text(row.bundle_id) ||
         String(i + 1);
-      const id = connected
-        ? (row.actor_id ??
-          row.entity_id ??
-          row.node_id ??
-          row.edge_id ??
-          row.key ??
-          row.place_graph_id ??
-          row.id)
-        : i;
+      const primary: Record<string, unknown> = {
+        actors: row.actor_id,
+        entities: row.entity_id,
+        actor_spatial_locations: row.entity_id,
+        place_graphs: row.place_graph_id,
+        place_nodes: row.node_id,
+        place_edges: row.edge_id,
+        object_state: row.key,
+        world_time: row.id,
+      };
+      const id = connected ? primary[kind] ?? row.id ?? row.key : i;
       entries.push({ kind, label, key: kind + '/' + String(id ?? i), row });
     }
   }
