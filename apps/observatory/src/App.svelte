@@ -7,6 +7,8 @@
   import { readWorld, limit } from './world/model';
   import './world/atlas.css';
 
+  import { observerTarget } from './world/coverage';
+  const target=observerTarget(import.meta.env.VITE_OBSERVER_URL,import.meta.env.VITE_OBSERVER_DB,import.meta.env.DEV);
   const pages = ['World', 'Schema', 'Archive'] as const;
   let page = $state<typeof pages[number]>('World');
   const initial = readWorld(first);
@@ -26,21 +28,20 @@
     live=undefined;
   }
   onDestroy(disconnect);
-  async function connectLocal() {
-    if (!import.meta.env.DEV) return;
+  async function connectWorld() {
+    if (!import.meta.env.VITE_OBSERVER_URL || !target) return;
     disconnect();
     const id=generation;
     error='';
     connecting=true;
     const unavailable=()=>{
       disconnect();
-      error='Local connection unavailable. Showing the authored file.';
+      error='World connection unavailable. Showing the authored file.';
     };
     try {
-      const {watch,localTarget}=await import('./world/local');
+      const {watch}=await import('./world/local');
       if(id!==generation)return;
-      const target=localTarget(import.meta.env.VITE_OBSERVER_URL,import.meta.env.VITE_OBSERVER_DB);
-      if(!target) return unavailable();
+
       stop=watch(target, snapshot=>{
         if(id!==generation) return;
         connecting=false;
@@ -83,9 +84,9 @@
   {#if page==='World'}
     <main>
       <div class="context"><div><div class="stamp">World inspector</div><h1>{live?.name ?? world.name}</h1></div>
-        <div class="source"><span class="dot"></span> {#if live}Local connection · Visible rows only{:else}{fileName || 'First Life'} · Authored state{/if}
-          {#if import.meta.env.DEV && import.meta.env.VITE_OBSERVER_URL && import.meta.env.VITE_OBSERVER_DB}
-            <button onclick={live || connecting ? disconnect : connectLocal}>{live ? 'Disconnect' : connecting ? 'Cancel connection' : 'Connect local world'}</button>
+        <div class="source"><span class="dot"></span> {#if live}Anonymous connection · Visible rows only{:else}{fileName || 'First Life'} · Authored state{/if}
+          {#if target}
+            <button onclick={live || connecting ? disconnect : connectWorld}>{live ? 'Disconnect' : connecting ? 'Cancel connection' : 'Connect to '+target.db}</button>
           {/if}
           {#if fileName}<button onclick={()=>{disconnect();world=initial;fileName='';error=''}}>Reset to First Cell</button>{/if}
         </div>

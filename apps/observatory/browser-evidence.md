@@ -120,3 +120,13 @@ the layout at 390 CSS pixels. In a development build it connected directly
 through the SDK to an empty local SpacetimeDB world and observed world time.
 Stopping the database produced a connection warning and restored the
 authored manifest. Populated hosted data remains unverified.
+
+## 2026-12-16 Direct connection to a populated local world
+
+An agent published the released 4.3.0 module to a fresh loopback database
+and applied the bundled First Cell manifest. The apply outcome was successful.
+A separate Chromium visitor using SDK 0.7.3 with no supplied token or actor
+saw one actor, one entity and one world clock row. The position, graph,
+place, edge and state views each returned zero rows. The map displayed
+no place nodes and the record inspector showed Cell and its current body.
+This run establishes neither hosted admission nor server-enforced action limits.
