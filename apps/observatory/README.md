@@ -1,15 +1,15 @@
 ---
-title: "Local Spellkave Observatory"
-summary: "Run the standalone scenario viewer and its optional same-origin snapshot preview."
+title: "Spellkave Observatory"
+summary: "Build the anonymous static scenario viewer and explicitly enable same-origin snapshots."
 kind: guide
 audience: [developer]
 quality: unverified
 tags: [observatory, first-life, local-preview]
 ---
 
-# Local Observatory
+# Spellkave Observatory
 
-A standalone, local Svelte 5 / Vite observation viewer, using shared Spellkave
+A standalone, public Svelte 5 / Vite observation viewer, using shared Spellkave
 tokens and buttons. A scenario supplies labelled values with optional units,
 validation, and optional replay, offline fallback, narrative and illustration.
 The shell handles source selection, capture freshness, failures and last known
@@ -49,15 +49,66 @@ OBSERVATORY_LOCAL=1 pnpm --filter @spellkave/observatory dev
 Select **View local snapshots** to begin reading. The environment option alone
 makes no requests. Selecting offline view or a timeline moment stops reads.
 Changing scenarios aborts pending requests, ignores late responses and resets
-the view. Local captures are never stored in browser storage.
+the view. Captures are never stored in browser storage.
 
 Only this exact same-origin development path is proxied:
 `GET /observations/latest.json` → `http://127.0.0.1:4391/observations/latest.json`.
 The setting must be the exact shell value `1`; Vite config reads it. Both dev
 and preview bind to loopback with CORS disabled. Other paths, suffixes and query
-strings do not match. Build and static preview disable local viewing and the
-proxy even with opt-in set. No browser token, world connection, configurable
-upstream or new public SDK operation is introduced.
+strings do not match. Build and static preview disable the local proxy even with
+local opt-in set. Production snapshot viewing uses the separate build option
+below. No browser token, world connection, configurable upstream or new public
+SDK operation is introduced.
+
+## Production assets
+
+Anonymous playback requires no login, cookies, credentials or producer. Build the
+release with no live option until a public producer is ready:
+
+```sh
+pnpm --filter @spellkave/observatory build
+WRANGLER_SEND_METRICS=false pnpm --filter @spellkave/observatory check:assets
+WRANGLER_SEND_METRICS=false pnpm --filter @spellkave/observatory preview:assets
+```
+
+Open the printed loopback address. This serves the actual production `dist`
+using the assets configuration. Both the assets configuration and Vite preview
+return 404 for missing paths, including `/observations/latest.json`; they do
+not substitute application HTML for data. There is no Worker entry point or
+compute, route, alternate preview URL or domain binding in this configuration.
+
+`wrangler.jsonc` names the assets service `spellkave-observatory`. The paired
+`app.toml` is source inventory; active status is not evidence of deployment.
+Its hostname is an inventory declaration, not a route. No service is deployed
+by any build, test, preview or dry-run command above.
+
+Once an approved public producer is available on the same origin, an operator
+can prepare a separate candidate:
+
+```sh
+OBSERVATORY_PUBLIC_LIVE=1 pnpm --filter @spellkave/observatory build
+```
+
+The exact value `1` enables **View live snapshots** in production. Replay is
+still the initial view and no snapshot requests occur until the visitor selects
+live viewing. URL parameters cannot enable it or select another endpoint.
+Live viewing reads only `GET /observations/latest.json`, with credentials
+omitted, redirects refused, and the same strict scenario parser as local
+preview. A missing, invalid or failed response shows Unavailable with a labelled
+recorded fallback, or Last known after a valid capture. An enabled source checks
+every 15 seconds; returning to replay stops requests. The default build has no
+live button and makes no snapshot requests. There is no producer in this app.
+The included weather fixture stays synthetic; First Life data is refused by
+its parser.
+
+Deployment is a separate authorized operation: build and review the exact
+candidate, dry-run its assets configuration, and publish those assets only after
+approval. Do not enable live mode to compensate for a missing producer. For
+rollback, restore the previous reviewed static artifact through the same
+approved publication process. To remove live mode, rebuild without
+`OBSERVATORY_PUBLIC_LIVE`, verify replay and zero snapshot traffic, then have
+the operator publish that artifact. Rebuilding alone does not affect a running
+service. No deployment, access setup or registration is performed here.
 
 ## Scenario boundaries
 
@@ -136,6 +187,5 @@ and late-response fencing, freshness, failures, recovery, deadlines, request
 nonoverlap, the opt-in boundary and exact proxy matching. See
 [browser evidence](browser-evidence.md) for responsive and keyboard review.
 
-The package is private and absent from the npm pack allowlist. It has no publish,
-deploy or domain configuration. The public VitePress Observatory and deployment
-are separate and unchanged.
+The package is private and absent from the npm pack allowlist. The VitePress
+Observatory remains a separate recorded page.
