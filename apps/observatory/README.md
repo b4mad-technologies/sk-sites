@@ -71,8 +71,8 @@ belongs in an SDK-owned projection port.
 
 The spatial view consumes `@spellkave/map-canvas` as a package dependency. The
 SDK connection does not itself supply map gateway assets. To use an already
-running, authorized local map gateway, configure its origin and map world slug
-separately before starting Vite:
+running public map gateway, configure its origin and matching world slug
+separately before starting Vite. Here is a loopback development example.
 
 ```sh
 VITE_OBSERVER_MAP_ORIGIN=http://127.0.0.1:46222 VITE_OBSERVER_MAP_WORLD=my-map-world
@@ -80,7 +80,16 @@ VITE_OBSERVER_MAP_ORIGIN=http://127.0.0.1:46222 VITE_OBSERVER_MAP_WORLD=my-map-w
 
 These variables do not start a gateway. Add them to the same shell invocation
 as the world variables above. Select a live source and **Map** to mount the
-shared component with an empty token; no authentication setup is performed.
+shared component in public mode without a supplied token. A deployed build
+requires a canonical HTTPS origin for each configured service. Only pair
+a world with its own map assets approved for anonymous viewing. The map
+gateway controls the visibility of its own layers.
+
+The map joins visible actors to received places using the SDK references.
+Select a marker to inspect an actor. If a location disappears, the marker
+is removed and the actor remains accessible through Records while visible.
+The count covers visible actors whose places resolve to map coordinates.
+
 Without a map context the page shows an explicit empty state. A place selection
 resolves only an exact node identifier in the source. The relationship view
 never invents geographic coordinates or terrain contours.

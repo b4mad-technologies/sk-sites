@@ -75,8 +75,11 @@ surface currently uses the package search to navigate between guides.
 `MapPanel.svelte` consumes `MapCanvas` from the workspace package dependency
 `@spellkave/map-canvas`, with its declared MapLibre peer. It does not implement
 another renderer or derive spatial positions from the relationship display.
-The map mounts only when selected, the source is live and a separate local map
-gateway/world context is configured. No credentials are created or persisted by the map adapter.
+The map mounts only when selected, the source is live and a separate public map
+gateway and matching world are configured. The map adapter uses actor and place
+references from the current frame. The shared canvas resolves positions and
+reports drawable nodes. A late position result is discarded after a newer
+occupancy update. No credentials are created or persisted by the map adapter.
 Without that context the view explicitly states that no map source is configured.
 
 The relationship panel renders only supplied endpoints; its layout is not a map.

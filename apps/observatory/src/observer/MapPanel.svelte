@@ -1,11 +1,46 @@
 <script lang="ts">
-  import { MapCanvas } from '@spellkave/map-canvas';
-  let { origin, slug, onPlace }: { origin: string; slug: string; onPlace: (nodeId: string | null) => void } = $props();
+  import { MapCanvas, type MapNotice } from '@spellkave/map-canvas';
+  import type { WorldFrame } from '../world/connection';
+  import { visiblePins, type ObserverPin } from './map-source';
+
+  let { origin, slug, frame, onSelect }: {
+    origin: string; slug: string; frame: WorldFrame; onSelect: (key: string) => void;
+  } = $props();
+
+  // Clock-only updates must not restart pending map lookups.
+  const signature = $derived(JSON.stringify(visiblePins(frame)));
+  const pins: ObserverPin[] = $derived(JSON.parse(signature));
+  let drawn = $state.raw<{ pins: ObserverPin[]; nodes: ReadonlySet<string> }>();
+  let notice = $state.raw<MapNotice>();
+  const mapped = $derived(drawn?.pins === pins ? pins.filter(p => drawn?.nodes.has(p.placeNodeId)).length : undefined);
+
+  function pickPlace(nodeId: string | null) {
+    const place = frame.places.find(p => p.nodeId === nodeId);
+    if (place) onSelect(place.key);
+  }
 </script>
 
+<p class="observer-caption" role="status">
+  {#if notice?.kind === 'failed' || notice?.kind === 'blocked'}
+    {notice.text}
+  {:else if !pins.length}
+    No visible actor positions match the received places.
+  {:else if mapped === undefined}
+    Locating {pins.length} visible actor positions…
+  {:else}
+    {mapped} of {frame.actors.length} visible actors have mapped positions.
+  {/if}
+  Actors without a mapped position remain in Records.
+</p>
 <div class="observer-map-mount">
-  <MapCanvas gatewayOrigin={origin} {slug} token="" mode="medium" satellite={false}
-    onPlaceClick={place => onPlace(place.nodeId)}/>
+  <MapCanvas gatewayOrigin={origin} {slug} publicMap token="" mode="full" satellite={false}
+    occupancyPlaces={pins} onNotice={value => notice = value}
+    onDrawableNodes={nodes => drawn = {pins, nodes}}
+    onPlaceClick={place => pickPlace(place.nodeId)}
+    onActorClick={actor => {
+      const pin = pins.find(p => p.entityId === actor.entityId && p.placeNodeId === actor.placeNodeId);
+      if (pin) onSelect(pin.key);
+    }}/>
 </div>
 
 <style>

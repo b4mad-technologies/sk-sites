@@ -471,3 +471,45 @@ describe("MapCanvas — the hero's own place and the camera (sk-jay0.1.8.100)", 
 		}
 	});
 });
+
+describe("Public maps and observed actors", () => {
+	it("keeps an empty token blocked by default", async () => {
+		stubGateway();
+		const view = render(MapCanvas, { ...base, token: "", mode: "full" });
+		try {
+			await settle();
+			expect(fetch).not.toHaveBeenCalled();
+		} finally {
+			view.unmount();
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("ignores late coordinates after a visible actor moves", async () => {
+		const release = stubGateway(["inn/cellar"]);
+		const rec = await recorded();
+		rec.reset();
+		const props = $state({
+			...base, token: "", publicMap: true, mode: "full" as const,
+			occupancyPlaces: [{ entityId: HERO, name: "Guide", placeNodeId: "inn/cellar" }],
+		});
+		const view = render(MapCanvas, props);
+		try {
+			await waitFor(() => expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("interpreter"))).toBe(true));
+			props.occupancyPlaces = [{ entityId: HERO, name: "Guide", placeNodeId: "inn/yard" }];
+			flushSync();
+			const pins = () => rec.markers.filter(m => m.element?.dataset.testid === "occupancy-marker");
+			await waitFor(() => expect(pins().map(m => m.lngLat)).toEqual([[12, 22]]));
+			release("inn/cellar");
+			await settle();
+			expect(pins().map(m => m.lngLat)).toEqual([[12, 22]]);
+			for (const [, init] of vi.mocked(fetch).mock.calls) {
+				expect(new Headers(init?.headers).has("Authorization")).toBe(false);
+			}
+		} finally {
+			release("inn/cellar");
+			view.unmount();
+			vi.unstubAllGlobals();
+		}
+	});
+});

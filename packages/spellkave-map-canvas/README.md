@@ -11,6 +11,7 @@ so it also sits inside Play's map tile (sk-jay0.1.8.9). Both `apps/maps` and
   gatewayOrigin: string;
   slug: string;
   token: string;
+  publicMap?: boolean;
   placeNodeId?: string;
   mode: "medium" | "full";
   onPlaceClick?: (place: Place) => void;
@@ -19,6 +20,11 @@ so it also sits inside Play's map tile (sk-jay0.1.8.9). Both `apps/maps` and
   onNotice?: (notice: MapNotice) => void;
 }
 ```
+
+The default requires a token. Set `publicMap` to true with an empty token
+only for a gateway that already serves public assets. Gateway authorization
+remains independent. In full mode the component resolves occupancy markers
+against the gateway and ignores obsolete lookups after an update.
 
 - **`medium`** — map init, pan/zoom, tap a place (drops a marker, calls
   `onPlaceClick`), and the caller's own seat marker. No search box, floor

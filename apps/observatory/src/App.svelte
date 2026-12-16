@@ -11,7 +11,7 @@
   const target = observerTarget(import.meta.env.VITE_OBSERVER_URL, import.meta.env.VITE_OBSERVER_DB, import.meta.env.DEV);
   const connection = target ? createWorldConnection(target) : undefined;
   const mapTarget = observerTarget(import.meta.env.VITE_OBSERVER_MAP_ORIGIN, import.meta.env.VITE_OBSERVER_MAP_WORLD, import.meta.env.DEV);
-  const mapContext = import.meta.env.DEV && mapTarget?.url.startsWith('http://127.0.0.1:')
+  const mapContext = target && mapTarget
     ? { origin: mapTarget.url, slug: mapTarget.db } : undefined;
   let connectionState = $state<ConnectionState>({ status: 'disconnected', frame: null });
   let observation = $state.raw<Observation>();
