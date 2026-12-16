@@ -44,6 +44,11 @@
     }
   });
   const subjects = $derived(observation?.subjects ?? []);
+  const counts = $derived.by(() => {
+    const totals = new Map<string, number>();
+    for (const { collection } of subjects) totals.set(collection, (totals.get(collection) ?? 0) + 1);
+    return totals;
+  });
   const selected = $derived(selection ? subjects.find(s => s.key === selection) : subjects.find(s => s.collection === 'instances') ?? subjects[0]);
   const filtered = $derived(searchSubjects(subjects.filter(s => section === 'overview' || s.collection === section), query));
   const currentPage = $derived(Math.min(page, Math.max(0, Math.ceil(filtered.length / 20) - 1)));
@@ -102,16 +107,16 @@
     <aside class="observer-navigation" aria-label="Explore the world">
       <p class="observer-label">Explore</p>
       <button aria-current={section === 'overview' ? 'page' : undefined} class:active={section === 'overview'} onclick={() => navigate('overview')}><span class="observer-nav-icon" aria-hidden="true">◎</span><span>Overview<small>Follow the connections</small></span></button>
-      {#each observation?.collections ?? [] as collection}<button aria-current={section === collection ? 'page' : undefined} class:active={section === collection} onclick={() => navigate(collection)}><span class="observer-nav-icon" aria-hidden="true">◇</span><span>{words(collection)}<small>{subjects.filter(s => s.collection === collection).length} source entries</small></span></button>{/each}
-      <div class="observer-scope"><span class="observer-label">Source & scope</span><p>{source === 'file' ? 'This file only. Includes and dependencies are not resolved.' : 'Only rows delivered by the connection. Missing rows do not establish absence.'}</p><details><summary>Coverage</summary>{#each observation?.coverage ?? [] as coverage}<p><strong>{words(coverage.family)}</strong><small>{coverage.state}{coverage.reason ? ` · ${coverage.reason}` : ''}</small></p>{:else}<p>No coverage available.</p>{/each}</details></div>
+      {#each observation?.collections ?? [] as collection}<button aria-current={section === collection ? 'page' : undefined} class:active={section === collection} onclick={() => navigate(collection)}><span class="observer-nav-icon" aria-hidden="true">◇</span><span>{words(collection)}<small>{(counts.get(collection) ?? 0)} {(counts.get(collection) ?? 0) === 1 ? 'source entry' : 'source entries'}</small></span></button>{/each}
+      <div class="observer-scope"><span class="observer-label">Source & scope</span><p>{source === 'file' ? 'This file only. Includes and dependencies are not resolved.' : 'Counts cover received rows. Zero can mean restricted visibility. Event history is outside this view.'}</p><details><summary>Coverage</summary>{#each observation?.coverage ?? [] as coverage}<p><strong>{words(coverage.family)}</strong><small>{coverage.state}{coverage.reason ? ` · ${coverage.reason}` : ''}</small></p>{:else}<p>No coverage available.</p>{/each}</details></div>
     </aside>
     <main class="observer-main">
       <label class="observer-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search the source" placeholder="Search names, descriptions, tags and fields…" bind:value={query} oninput={() => page = 0}/><span class="observer-search-scope">{section === 'overview' ? 'All entries' : words(section)}</span></label>
       <div class="observer-heading"><p class="observer-label">{observation?.name ?? 'World observer'} / {words(section)}</p><h1>{section === 'overview' ? observation?.name ?? 'Choose a source' : words(section)}</h1></div>
       {#if !observation}<p>{source === 'live' ? connectionState.status === 'connecting' ? 'Waiting for the configured world.' : 'World data is unavailable. Reconnect or return to the authored file.' : loading ? 'Preparing the source.' : 'Open a manifest to explore its contents.'}</p>{:else}
         {#if section === 'overview' && !query}
-          <p class="observer-intro">{observation.origin === 'file' ? 'Follow the objects and their declared relationships in this authored source.' : 'Explore the received records. Semantic collections are shown only when the source provides them.'}</p>
-          <div class="observer-summary">{#each observation.collections as collection}<button onclick={() => navigate(collection)}><span class="observer-label">{words(collection)}</span><strong>{subjects.filter(s => s.collection === collection).length}</strong><small>Explore entries <span>→</span></small></button>{/each}</div>
+          <p class="observer-intro">{observation.origin === 'file' ? 'Follow the objects and their declared relationships in this authored source.' : 'Follow links between visible records. A missing link may mean the other record is outside your view.'}</p>
+          <div class="observer-summary">{#each observation.collections as collection}<button onclick={() => navigate(collection)}><span class="observer-label">{words(collection)}</span><strong>{(counts.get(collection) ?? 0)}</strong><small>Explore entries <span>→</span></small></button>{/each}</div>
         {/if}
         <section class="observer-context" aria-label="Source context"><div class="observer-context-head"><h2>{query ? 'Search results' : section === 'overview' ? 'Source relationships' : words(section)}</h2><div class="observer-switch" aria-label="Presentation"><button aria-pressed={view === 'context'} onclick={() => view = 'context'}>Context</button><button aria-pressed={view === 'map'} onclick={() => view = 'map'}>Map</button></div></div>
           {#if view === 'map'}
@@ -143,7 +148,7 @@
       {:else}<p class="observer-label">Selection</p><h2>Explore an entry</h2><p class="observer-description">Select an object to read its source description, properties and relationships.</p><button class="observer-explain" bind:this={helpTrigger} onclick={openDocumentation}>Browse documentation ↗</button>{/if}
     </aside>
   </div>
-  <div class="observer-footer">{#if observation?.attribution}<span><a href={observation.attribution.source} target="_blank" rel="noopener noreferrer">{observation.attribution.title} · {observation.attribution.author}</a> · <a href={observation.attribution.licenseUrl} target="_blank" rel="noopener noreferrer">{observation.attribution.license}</a></span>{/if}<span>{source === 'file' ? 'Files stay in this browser.' : 'Read-only anonymous observation.'}</span><span>Source → objects → relationships → records → explanation</span></div>
+  <div class="observer-footer">{#if observation?.attribution}<span><a href={observation.attribution.source} target="_blank" rel="noopener noreferrer">{observation.attribution.title} · {observation.attribution.author}</a> · <a href={observation.attribution.licenseUrl} target="_blank" rel="noopener noreferrer">{observation.attribution.license}</a></span>{/if}<span>{source === 'file' ? 'Files stay in this browser.' : 'Anonymous connection. This viewer sends no game actions.'}</span><span>Source → objects → relationships → records → explanation</span></div>
   {#if help}<section class="observer-docs" aria-label="Documentation"><div class="observer-docs-heading"><div><p class="observer-label">Explain the selection</p><h2 tabindex="-1" bind:this={helpHeading}>Meaning & documentation</h2></div><button onclick={closeHelp}>Close ×</button></div>
     <p class="observer-caption">Package reference, independent of world state. Guides: {documentationVersions.authorTools} · Manifest: {documentationVersions.worldManifest} · API: {documentationVersions.bindings}. These versions describe the packaged contracts, not feature availability in the selected world.</p>
     {#if docsState === 'error'}<p role="alert">Documentation could not be loaded.</p><button onclick={loadDocumentation}>Try again</button>{:else if !docs}<p role="status">Loading package documentation…</p>{:else}

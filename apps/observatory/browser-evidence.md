@@ -9,6 +9,31 @@ tags: [observatory, testing, accessibility]
 
 # Observatory browser evidence
 
+## 2026-12-16 Visible rows and recovery
+
+Tested the development build with local SDK tarballs from
+[the visible rows change](https://github.com/b4mad-technologies/sk-sdk/pull/349)
+at `48f656af`, bindings 4.3.0 and a local world running module 4.3.0.
+Chromium at 1440 × 900 and 390 × 900 showed two instances and time at
+tick zero. The Cell actor linked to its body. The page fit both widths.
+The local world delivered no position, so the map showed zero actor pins.
+
+Returning to the file cleared the live tick. Blocking the local connection
+in the browser produced the unavailable state without the previous tick
+or body link. Removing the browser block and choosing Reconnect restored
+both without a page reload.
+
+A separate test supplied a synthetic map gateway and two-place frame.
+The real map component handled place and actor selection, movement and
+removal at both viewport sizes. These checks cover local browser behavior.
+Hosted admission, a populated public gateway and world-wide visibility
+remain unverified.
+
+Repeated these checks with the published SDK 0.7.5 packages. The coverage
+list opened at both widths and showed one actor, zero position rows and
+zero state rows with their corresponding API table names. The expanded
+list fit the viewport. The same browser recovery and marker checks passed.
+
 ## 2026-12-16 Generic observer surface
 
 Reviewed locally in headed desktop Chromium through a named browser session.

@@ -61,11 +61,11 @@ The controller exposes clock, places, graphs, edges, actors, entities, spatial
 locations and object state. Coverage shows received row counts, not a promise
 of global completeness. Missing visible rows do not establish absence.
 
-The live controller currently supplies records and explicit actor/place
-references, not the SDK's semantic exploration projection. The UI consequently
-shows Records for this source. It does not apply the file projection to live
-rows or invent semantic categories and relationships. Richer live navigation
-belongs in an SDK-owned projection port.
+The SDK's `describeVisibleRows` groups received rows, labels them and links
+unambiguous runtime references. Unknown families remain under Records. The
+raw fields and delivered counts are still available. A missing link does
+not establish absence from the world. The viewer sends no game actions,
+and the server determines what each connection can see and do.
 
 ## Shared map
 
@@ -112,7 +112,7 @@ pnpm --filter @spellkave/observatory build
 ```
 
 See [the presentation boundaries](src/observer/README.md) for SDK ownership,
-documentation compatibility and the live projection limitation. Tests use an
+documentation compatibility and partial live frames. Tests use an
 unrelated workshop example and unknown record types, preserving exact integers
 and ensuring that no world-specific mechanics or fake completeness are inferred.
 The controller's lifecycle tests are included in the app gate.
@@ -129,7 +129,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.7.3 and bindings 4.3.0.
+`PlaceReference`. It uses the pinned world-client 0.7.5 and bindings 4.3.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover
@@ -167,7 +167,7 @@ Unsubscribe removes a listener; it does not stop the shared controller.
 The controller owns the SDK session and its subscriptions. Stop, failure,
 timeout (15 seconds by default), and replacement release it. Late sessions
 are disconnected and stale callbacks cannot publish into another attempt.
-SDK 0.7.3 exposes no abort handle while its initial schema fetch is pending;
+SDK 0.7.5 exposes no abort handle while its initial schema fetch is pending;
 stop invalidates that attempt immediately and disposes its session on arrival.
 Queued row updates coalesce into one cache projection. These are visible
 cache snapshots, not a transaction history or a claim of world completeness.

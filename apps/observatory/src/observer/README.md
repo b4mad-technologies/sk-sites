@@ -45,10 +45,9 @@ The UI never calls reducers or gameplay tools. Construction does not connect.
 
 Live records do not pass through the file projector. This controller supplies
 received rows and explicit actor/place references, not an ExplorationSnapshot.
-The adapter therefore exposes Records and those explicit references only. It
-neither certifies completeness from row counts nor guesses additional semantic
-collections or joins from raw fields. A future SDK-owned live exploration port
-can populate the same presentation contract without changing the workspace.
+The adapter calls the SDK's `describeVisibleRows` on each frame and keeps
+each original record and key. Relationships refer only to received rows.
+The UI shows the delivered counts separately from the semantic grouping.
 Disconnects and failures clear live data; returning to the file is explicit.
 No tick is invented when the received clock is empty.
 
@@ -62,7 +61,7 @@ Only an exact API reference supplied by a source selects a table explanation.
 Manifest kind names are not guessed into server table names.
 
 The author-tools, world-manifest and world-client dependencies are pinned to
-SDK release 0.7.3; its bindings package is 4.3.0. The reference panel derives
+SDK release 0.7.5; its bindings package is 4.3.0. The reference panel derives
 its declared package versions from the Observatory manifest rather than
 embedding version text. Documentation is not evidence that a running world
 supports a feature.

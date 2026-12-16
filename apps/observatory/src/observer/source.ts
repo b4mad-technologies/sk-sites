@@ -1,4 +1,5 @@
 import { parse } from 'smol-toml';
+import { describeVisibleRows } from '@spellkave/author-tools/visible-rows';
 import type { ExplorationIdentity, ExplorationSnapshot } from '@spellkave/author-tools';
 import type { WorldFrame } from '../world/connection';
 import { format, limit, type Row } from '../world/model';
@@ -99,21 +100,21 @@ export function manifestObservation(
   };
 }
 
-/** Consume only the controller's explicit references; do not run the file projector on live rows. */
+/** Keep the SDK annotations and raw records tied to the same received frame. */
 export function observeFrame(frame: WorldFrame): Observation {
-  const subjects: Subject[] = frame.world.entries.map(entry => ({
-    key: entry.key, collection: 'records', kind: entry.kind, label: entry.label,
+  const projection = describeVisibleRows(frame.world.entries);
+  const subjects: Subject[] = projection.subjects.map(({ entry, collection, label }) => ({
+    key: entry.key, collection, kind: entry.kind, label,
     description: typeof entry.row.description === 'string' ? entry.row.description : undefined,
     fields: entry.row, record: entry.row, tags: [],
     table: frame.coverage[entry.kind as keyof typeof frame.coverage]?.table,
   }));
   return {
-    name: frame.world.name, origin: 'live', subjects, collections: ['records'],
-    relations: frame.actors.filter(actor => actor.placeKey !== null).map(actor => ({
-      from: actor.key, to: actor.placeKey!, label: 'place',
-    })),
+    name: frame.world.name, origin: 'live', subjects,
+    collections: [...new Set(subjects.map(subject => subject.collection))],
+    relations: projection.relations,
     coverage: Object.entries(frame.coverage).map(([family, entry]) => ({
-      family, state: `${entry.rows} received rows`, reason: 'Visible rows only; completeness is not established.',
+      family, state: `${entry.rows} received ${entry.rows === 1 ? 'row' : 'rows'}`, reason: entry.table,
     })),
     clock: frame.clock, partial: true,
   };

@@ -11,6 +11,20 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-16 One cell, two records, no pin
+
+Our local visitor saw two instances. Had the cell already divided?
+Opening the records showed one actor and the body it controls. The SDK
+can now follow that link using their runtime IDs. The visitor also got
+the clock at tick zero, but no position. The map stayed empty. An empty
+map alone cannot tell an observer whether the cell has moved.
+
+AI coding agents built and reviewed the viewer and SDK changes. We tested
+a real local connection in desktop and mobile Chromium, interrupted it
+and reconnected. To check marker movement and removal we used a separate
+simulated map and two places. Hosted anonymous viewing still needs a
+decision about admission, visibility and who may act.
+
 ## 2026-12-16 Letting the source describe the world
 
 An AI coding agent turned the Observatory layout study into an English
