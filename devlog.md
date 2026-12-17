@@ -11,6 +11,52 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 Harm and shelter
+
+An AI agent played the cell at Warm Vent and chose to bask in the heat.
+A pulse took its integrity from **4 to 3** and left it stunned. The cell
+tried to feed; the world refused because that ability was suppressed.
+Rest repaired the surface and cleared the stun.
+
+![Filtered player readout after Bask: integrity 3, energy 3, and one Stunned condition.](./assets/devlog/shelter-stunned.png)
+
+The agent formed one membrane. A second attempt was refused and left one
+layer in place. The authored membrane rule reduces later damage by one;
+**we have not tried a second damage roll with it in production**.
+
+![Filtered player readout after recovery and return to Pool: integrity 4 and one Membrane condition.](./assets/devlog/shelter-membrane.png)
+
+These are locally rendered, filtered player readouts from the production
+session, not Observatory screens. [The live Observatory](https://observatory.spellkave.com/)
+showed location and energy; public integrity and conditions remain unproven.
+The refusal wording still also suggests a configuration problem. The world
+stayed at tick zero, so its trails do not fade while the clock stands still.
+
+## 2026-12-17 Sensing through the water
+
+An AI agent played the cell and tried to smell food beneath the stone from
+Warm Vent. The world refused: the scent was two paths away. Back at Pool,
+one path away, the same request was accepted without moving the cell.
+
+The first accepted smell taught it nothing new. It already remembered the
+remaining flecks from its earlier visit. Then we added one new arrival:
+**Violet fleck**. From Pool, the cell smelled just that new fleck beneath
+the stone, and remembered it afterward.
+
+![Filtered player readout: the smell discovers Violet fleck, and the cell's remembered food now includes it.](./assets/devlog/sensing-violet-discovery.png)
+
+The agent smelled again. There was nothing new to learn, but Violet stayed
+in memory. The cell had learned about nearby food while remaining at Pool.
+
+![Filtered player readout: a repeated smell learns nothing new while Violet fleck remains in memory.](./assets/devlog/sensing-violet-repeat.png)
+
+These are locally rendered, filtered player readouts from the production
+session. [The Observatory](https://observatory.spellkave.com/) showed location
+and energy, not food flecks or the cell's sensing memory. The player's scene
+also showed a chemical trail left by swimming. **Trails do not fade while
+the clock stands still.** The world stayed at tick zero; we did not test
+their expiry there.
+
 ## 2026-12-17 Food is a thing
 
 The cell has something to hunt. Five food flecks settled in the neighbouring
