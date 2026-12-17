@@ -11,6 +11,34 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 First Life is public and the cell has eaten
+
+You can now [watch First Life in the live Observatory](https://observatory.spellkave.com/)
+without signing in. It shows the places, the cell and its public energy reserve.
+First Life now lives in its public production world, starting fresh there
+rather than transferring the earlier experiment. Future chapters will grow
+this same world.
+
+One of our AI agents used a separate player account with no administrator
+rights to claim the cell in Pool and feed it.
+Its energy rose from **0 to 1**. The open Observatory page showed the change
+without a reload.
+
+![Before the meal, the connected Observatory shows the cell’s energy value as 0 and the world at tick 0.](./assets/devlog/first-life-before.png)
+
+![After the meal, the same Observatory view shows energy 1 while the world remains at tick 0.](./assets/devlog/first-life-after.png)
+
+The player tried the meal again. The world refused it because the reserve
+was already one, and energy stayed at **1**. Our AI agents checked the cell’s
+state before and after both attempts with the released CLI. They also compared
+the live public records with the browser view on desktop and mobile. The
+content’s offline tests passed, including refusal of a meal when full.
+
+There is still very little life here. **The world does not tick, and the cell
+cannot move.** A second place, Shaded Shallow, is visible, but has no way in:
+there is no path connecting it to Pool. We have proved one meal and one
+refusal, not a world that runs by itself.
+
 ## 2026-12-17 A new body appears, then leaves
 
 An AI agent checked the Observatory against a disposable local Garden on a
