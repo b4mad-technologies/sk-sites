@@ -11,7 +11,7 @@ export const sources = {
 } as const;
 
 export function observerTarget(url?: string, db?: string, dev = false) {
-  if (!url || !db || !/^[a-z0-9][a-z0-9-]{0,62}$/.test(db)) return;
+  if (!url || !db || !/^(?:[a-z0-9][a-z0-9-]{0,62}|[a-f0-9]{64})$/.test(db)) return;
   if (dev && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(url) && Number(url.split(':').pop()) <= 65535)
     return { url, db };
   try {

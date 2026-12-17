@@ -41,3 +41,15 @@ test('a visitor chooses between published views before the first read', async ()
   await screen.findByText('World data is unavailable');
   expect(fetcher.mock.calls[1]?.[0]).toContain('?reader=south');
 });
+
+test('a pinned database keeps its full discovery address and expandable identity behind a display name', async () => {
+  const identity = 'ab12'.repeat(16);
+  vi.stubEnv('VITE_OBSERVER_LABEL', 'Public garden');
+  const fetcher = setup(identity, vi.fn().mockRejectedValueOnce(new Error('offline')));
+  await screen.findByText('World data is unavailable');
+  const summary = document.querySelector('.observer-world summary')!;
+  expect(summary.textContent).toContain('Public garden');
+  await fireEvent.click(summary);
+  expect(document.querySelector('.observer-world[open] code')?.textContent).toBe(identity);
+  expect(fetcher.mock.calls[0]?.[0]).toBe('https://world.example/v1/database/' + identity + '/route/public-readers');
+});

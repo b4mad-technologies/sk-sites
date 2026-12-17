@@ -17,6 +17,14 @@ test('accepts explicit loopback development targets', () => {
   expect(observerTarget(target.url, '', true)).toBeUndefined();
 });
 
+test('accepts a pinned database identity without allowing arbitrary long names', () => {
+  const url = 'https://world.example.test';
+  const db = 'ab12'.repeat(16);
+  expect(observerTarget(url, db)).toEqual({ url, db });
+  for (const invalid of [db + '0', db.toUpperCase(), 'z'.repeat(64), db + '/route', db + '\n'])
+    expect(observerTarget(url, invalid)).toBeUndefined();
+});
+
 test('updates visible rows and clears a disconnected world', async () => {
   const receive = vi.fn();
   const disconnect = vi.fn();
