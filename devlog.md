@@ -11,6 +11,27 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 A new body appears, then leaves
+
+An AI agent checked the Observatory against a disposable local Garden on a
+released server. The page showed two related regions and a directed path.
+An authored action spawned a seedling; another removed its body. The next
+reads updated the records and map without reloading. The actor remained as
+a bodyless record, matching the world rather than leaving its old position.
+
+Desktop and mobile Chromium ran the checks with unchanged public app files,
+redirecting only that browser's reader requests to the local Garden. This
+checks the viewer's generic behavior; it is not hosted second-world evidence.
+On the public page, blocking reader requests in the browser cleared the live
+data. Reconnecting after removing the block fetched it again. The server
+was left running throughout that check. Runtime events remain outside the
+public reader contract.
+
+The [local setup guide](apps/observatory/README.md#point-a-build-at-another-world)
+now explains how to build for another authorized world. The target is fixed
+at build time. We also built the same app source with the Garden's connection
+settings and checked it at both widths. The documentation build passed.
+
 ## 2026-12-16 Two gardens, two public views
 
 A visitor could see Rose in the north garden and read its water level.
