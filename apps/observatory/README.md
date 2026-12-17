@@ -50,6 +50,32 @@ public discovery, add `VITE_OBSERVER_PUBLIC_READERS=1` and follow the
 Loopback HTTP is accepted in development. Deployed builds require an approved
 HTTPS origin. Without a valid target the viewer shows **No world configured**.
 
+### Point a build at another world
+
+The target is fixed when Vite builds the app. The deployed page has no world
+switcher or URL parameter for changing it. To observe another world, use the
+same source with that world's configuration:
+
+```sh
+VITE_OBSERVER_PUBLIC_READERS=1 \
+VITE_OBSERVER_URL=https://world.example.org \
+VITE_OBSERVER_DB=my-other-world \
+VITE_OBSERVER_LABEL='My other world' \
+pnpm --filter @spellkave/observatory build
+pnpm --filter @spellkave/observatory preview --host 127.0.0.1 --port 46141 --strictPort
+```
+
+Replace the example origin and database with an authorized world's HTTPS
+origin and database name or identity. Its released server must support public
+readers and publish a view; see [public reader setup](src/observer/README.md#public-reader-setup).
+The label changes only the heading. No credentials belong in these variables.
+Serving a production build locally still requires an HTTPS world origin;
+for a loopback HTTP world use the development command above instead.
+Restart the development server after changing its variables. Rebuilding with
+another target changes the generated assets; it does not require app code or
+world-specific rules. Check discovery, the selected scope and received records
+before sharing the build. A failed read clears data; it never loads a sample.
+
 The controller exposes clock, places, graphs, edges, actors, entities, spatial
 locations and object state. Coverage shows received row counts, not a promise
 of global completeness. Missing visible rows do not establish absence.
