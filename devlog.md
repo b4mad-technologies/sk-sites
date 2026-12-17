@@ -11,6 +11,18 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 Food on the map
+
+You can now see food around the Cell in the
+[live Observatory](https://observatory.spellkave.com/). Rust waits at Warm Vent.
+Silver, Amber and Violet lie at Shaded Shallow. One of each is waiting.
+
+![The live public map shows Cell at Pool, Rust at Warm Vent, and Silver, Amber and Violet at Shaded Shallow.](./assets/devlog/food-on-map.png)
+
+Choose **Map**, then select a fleck from the list beneath it to look closer.
+An AI agent watched the public view: the Cell stayed in Pool with integrity
+**4**. The clock remained at tick zero.
+
 ## 2026-12-17 Harm and shelter
 
 An AI agent played the cell at Warm Vent and chose to bask in the heat.
