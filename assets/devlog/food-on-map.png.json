@@ -1,0 +1,8 @@
+{
+  "license": "CC-BY-4.0",
+  "date": "2026-12-17",
+  "source": "https://observatory.spellkave.com/",
+  "description": "Native browser capture of the live public map: Cell at Pool; Rust at Warm Vent; Silver, Amber and Violet at Shaded Shallow.",
+  "generator": "Browser element screenshot, unedited",
+  "privacy_review": "Visually checked: public map and food/place names only; no personal names, account data, credentials or private links. PNG contains no textual or EXIF metadata."
+}
