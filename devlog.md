@@ -19,7 +19,8 @@ First Life now lives in its public production world, starting fresh there
 rather than transferring the earlier experiment. Future chapters will grow
 this same world.
 
-A player with no administrator rights claimed the cell in Pool and fed it.
+One of our AI agents used a separate player account with no administrator
+rights to claim the cell in Pool and feed it.
 Its energy rose from **0 to 1**. The open Observatory page showed the change
 without a reload.
 
@@ -28,7 +29,7 @@ without a reload.
 ![After the meal, the same Observatory view shows energy 1 while the world remains at tick 0.](./assets/devlog/first-life-after.png)
 
 The player tried the meal again. The world refused it because the reserve
-was already one, and energy stayed at **1**. AI agents checked the player’s
+was already one, and energy stayed at **1**. Our AI agents checked the cell’s
 state before and after both attempts with the released CLI. They also compared
 the live public records with the browser view on desktop and mobile. The
 content’s offline tests passed, including refusal of a meal when full.
