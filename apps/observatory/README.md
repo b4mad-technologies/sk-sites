@@ -31,10 +31,13 @@ placements referencing received places get pins. No position or definition
 outside the server frame is fetched or inferred. A reader change or disconnect
 clears these records together with the rest of the frame.
 
-Server 4.5.0 is released. This draft pins the published SDK 0.8.0 and bindings
-4.5.0 and passes viewer tests through the generic record fallback. It still waits
-for the SDK ground-item identity/relation release (#368) and Ops 0.12.0 reader
-policy support (#85) before deployment. Update the SDK pins again after publication.
+The viewer pins SDK 0.8.1 and bindings 4.5.0. Before the production module
+and reader-policy rollout, visitors continue to see the existing actors, places
+and public states without ground stacks. Once the world runs server 4.5.0 and
+its selected reader explicitly lists ground definitions, visitors also see the
+received stacks on the map and in place lists, search and the original-field
+inspector. An omitted or empty definition list leaves the view unchanged.
+The module update, reader policy and app deployment are separate rollout steps.
 
 ## Run locally
 
@@ -158,7 +161,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.8.0 and bindings 4.5.0.
+`PlaceReference`. It uses the pinned world-client 0.8.1 and bindings 4.5.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover

@@ -57,3 +57,13 @@ minimumReleaseAgeExclude:
   - '@spellkave/world-manifest@0.8.0'
   - '@spellkave/world-map@0.8.0'
   - '@spellkave/bindings@4.5.0'
+  # Published SDK 0.8.1 and coordinated Wasm 4.5.0; lockfile integrity checked.
+  - '@spellkave/world-client@0.8.1'
+  - '@spellkave/world-model@0.8.1'
+  - '@spellkave/agent-observability@0.8.1'
+  - '@spellkave/author-tools@0.8.1'
+  - '@spellkave/tool-contracts@0.8.1'
+  - '@spellkave/world-manifest@0.8.1'
+  - '@spellkave/world-map@0.8.1'
+  - '@spellkave/validate-wasm@4.5.0'
+  - '@spellkave/authoring-wasm@4.5.0'

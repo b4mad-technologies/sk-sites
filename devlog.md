@@ -20,8 +20,9 @@ quantities and joins items only to places included in the same frame; its fixtur
 use a generic workshop.
 
 Six focused map, list and connection tests and the Observatory typecheck/build
-pass with published SDK 0.8.0 and bindings 4.5.0. The draft still awaits the SDK
-item support and operator policy releases. No hosted deployment was performed.
+pass with published SDK 0.8.1 and bindings 4.5.0. Visitors see these stacks
+after the world runs server 4.5.0 with an opted-in reader policy. No hosted
+deployment was performed.
 
 ## 2026-12-17 Harm and shelter
 
