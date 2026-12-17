@@ -24,6 +24,21 @@ API from package dependencies. The reference panel states the installed guide
 and bindings versions. Documentation describes contracts independently of the
 selected world. It is not a live state or capability check.
 
+Public ground-item records already use the generic searchable record list and
+original-field inspector. When the selected reader opts into definitions, the map
+and its place lists also show those stacks with their exact quantities. Only
+placements referencing received places get pins. No position or definition
+outside the server frame is fetched or inferred. A reader change or disconnect
+clears these records together with the rest of the frame.
+
+The viewer pins SDK 0.8.1 and bindings 4.5.0. Before the production module
+and reader-policy rollout, visitors continue to see the existing actors, places
+and public states without ground stacks. Once the world runs server 4.5.0 and
+its selected reader explicitly lists ground definitions, visitors also see the
+received stacks on the map and in place lists, search and the original-field
+inspector. An omitted or empty definition list leaves the view unchanged.
+The module update, reader policy and app deployment are separate rollout steps.
+
 ## Run locally
 
 Use the Node and pnpm versions declared at the repository root:
@@ -146,7 +161,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.7.6 and bindings 4.3.0.
+`PlaceReference`. It uses the pinned world-client 0.8.1 and bindings 4.5.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover

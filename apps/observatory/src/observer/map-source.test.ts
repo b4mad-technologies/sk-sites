@@ -16,3 +16,16 @@ test('only actors with a visible body reference and matching place can be pinned
   expect(visiblePins({ ...frame, places: [] })).toEqual([]);
   expect(visiblePins({ ...frame, actors: [] })).toEqual([]);
 });
+
+
+test('ground stacks use only received places and preserve exact quantities in map lists', () => {
+  const world = indexWorld({ ground_items: [
+    {entity_id:'9007199254740993',name:'Copper coil',entity_def_id:'workshop/coil',place_node_id:'dock',quantity:'18446744073709551615'},
+    {entity_id:'2',name:'Unmapped',entity_def_id:'workshop/coil',place_node_id:'missing',quantity:'1'},
+  ] }, 'Workshop', true);
+  const frame: WorldFrame = {world,clock:[],coverage:{} as SourceCoverage,actors:[],
+    places:[{key:'place_nodes/dock',nodeId:'dock',graphId:'workshop'}]};
+  expect(visiblePins(frame)).toEqual([{key:'ground_items/9007199254740993',entityId:'9007199254740993',placeNodeId:'dock',name:'Copper coil × 18446744073709551615'}]);
+  expect(visiblePins({...frame,places:[]})).toEqual([]);
+  expect(visiblePins({...frame,world:indexWorld({},'Empty',true)})).toEqual([]);
+});
