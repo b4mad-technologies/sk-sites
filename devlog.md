@@ -39,15 +39,23 @@ Warm Vent. The world refused: the scent was two paths away. Back at Pool,
 one path away, the same request was accepted without moving the cell.
 
 The first accepted smell taught it nothing new. It already remembered the
-remaining flecks from its earlier visit. An accepted action alone could not
-prove that a new scent had taught the cell anything.
+remaining flecks from its earlier visit. Then we added one new arrival:
+**Violet fleck**. From Pool, the cell smelled just that new fleck beneath
+the stone, and remembered it afterward.
 
-![The connected Observatory shows the Cell at Pool with energy 3 and tick 0 during the sensing chapter.](./assets/devlog/sensing-pool.png)
+![Filtered player readout: the smell discovers Violet fleck, and the cell's remembered food now includes it.](./assets/devlog/sensing-violet-discovery.png)
 
-[The Observatory](https://observatory.spellkave.com/) showed location and
-energy, not the cell's sensing memory. The player's scene also showed a
-chemical trail left by swimming. **Trails do not fade while the clock stands
-still.** The world stayed at tick zero; we did not test their expiry there.
+The agent smelled again. There was nothing new to learn, but Violet stayed
+in memory. The cell had learned about nearby food while remaining at Pool.
+
+![Filtered player readout: a repeated smell learns nothing new while Violet fleck remains in memory.](./assets/devlog/sensing-violet-repeat.png)
+
+These are locally rendered, filtered player readouts from the production
+session. [The Observatory](https://observatory.spellkave.com/) showed location
+and energy, not food flecks or the cell's sensing memory. The player's scene
+also showed a chemical trail left by swimming. **Trails do not fade while
+the clock stands still.** The world stayed at tick zero; we did not test
+their expiry there.
 
 ## 2026-12-17 Food is a thing
 
