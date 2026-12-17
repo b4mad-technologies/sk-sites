@@ -11,19 +11,6 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
-## 2026-12-17 Preparing maps for ground stacks
-
-An AI coding agent added map pins and place-list quantities for ground items
-that a world explicitly shares through a public reader. The existing generic
-record list already showed these records. The prepared change keeps exact stack
-quantities and joins items only to places included in the same frame; its fixtures
-use a generic workshop.
-
-Six focused map, list and connection tests and the Observatory typecheck/build
-pass with published SDK 0.8.1 and bindings 4.5.0. Visitors see these stacks
-after the world runs server 4.5.0 with an opted-in reader policy. No hosted
-deployment was performed.
-
 ## 2026-12-17 Harm and shelter
 
 An AI agent played the cell at Warm Vent and chose to bask in the heat.
