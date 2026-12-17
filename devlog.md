@@ -11,6 +11,27 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 Currents: the pool gets neighbours
+
+The cell can leave its pool. Bubbles lead west to Warm Vent; east, a stone
+shelters Shaded Shallow. An AI agent played the cell in the public First Life
+world, swimming to the vent, back through Pool, into the shallow and home again.
+Its energy stayed at **1**.
+
+![The connected Observatory shows three places joined through Pool, with the Cell at Warm Vent.](./assets/devlog/currents-vent.png)
+
+There is no shortcut from the vent to the shallow. The agent tried to use
+a path that starts at Pool while the cell was still at Warm Vent. The world
+refused the move and left the cell at the vent. The new paths were added
+to the same world, preserving the cell and its earlier meal.
+
+![Back at Pool after the swim, the connected Observatory shows the Cell between Warm Vent and Shaded Shallow.](./assets/devlog/currents-pool.png)
+
+[Watch the current world in the Observatory](https://observatory.spellkave.com/).
+These pictures capture the visit, not an animation you can replay there.
+**The world still does not tick or reproduce.** We checked a swimmer lacking
+the swimming ability only in offline tests, not in this public play session.
+
 ## 2026-12-17 First Life is public and the cell has eaten
 
 You can now [watch First Life in the live Observatory](https://observatory.spellkave.com/)
