@@ -11,6 +11,26 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-17 Food is a thing
+
+The cell has something to hunt. Five food flecks settled in the neighbouring
+water, most beneath the stone at Shaded Shallow. An AI agent played the cell
+in the public world: it swam closer and absorbed two flecks. Each vanished
+from the player's view as energy rose from **1 to 2 to 3**.
+
+![The connected Observatory shows the Cell's public energy at 3 and the world at tick 0.](./assets/devlog/particles-energy.png)
+
+Knowing where food was did not make it reachable. An attempt from Pool
+was refused, with energy unchanged. Once full at three, the cell was refused
+another fleck and left it in place.
+
+[Watch First Life in the Observatory](https://observatory.spellkave.com/).
+**Food on the ground is not visible there yet.** The player could see the
+flecks, but visitors could only follow the cell and its reserve. The full-cell
+refusal also sounded like a configuration problem; its recorded result showed
+the fullness rule had rejected the meal. Food does not regrow, and the world
+still stays at tick zero.
+
 ## 2026-12-17 Currents: the pool gets neighbours
 
 The cell can leave its pool. Bubbles lead west to Warm Vent; east, a stone
