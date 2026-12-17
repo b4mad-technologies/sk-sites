@@ -40,7 +40,7 @@ recorded, its generator. Every sidecar carries `"license": "CC-BY-4.0"`.
 | `packages/spellkave-ui/src/assets/board/` | 1 | none |
 | `apps/website/public/assets/worlds/` | 10 | none |
 | `apps/website/public/assets/impeccable/` | 3 textures | none |
-| `assets/devlog/` | 2 public Observatory screenshots | browser captures |
+| `assets/devlog/` | 5 public Observatory screenshots | browser captures |
 | `apps/ui-lab/demos/living-grammar-reference/` | 2 screenshots | no sidecar; UI screenshots |
 
 For the 22 images marked "none" the origin is not recorded: the sidecar
