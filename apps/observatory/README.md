@@ -24,6 +24,18 @@ API from package dependencies. The reference panel states the installed guide
 and bindings versions. Documentation describes contracts independently of the
 selected world. It is not a live state or capability check.
 
+Public ground-item records already use the generic searchable record list and
+original-field inspector. When the selected reader opts into definitions, the map
+and its place lists also show those stacks with their exact quantities. Only
+placements referencing received places get pins. No position or definition
+outside the server frame is fetched or inferred. A reader change or disconnect
+clears these records together with the rest of the frame.
+
+The server ground-item minor release, Ops policy support and SDK item identity
+and relation support must be released before enabling this in a deployed build.
+Candidate verification uses a local SDK build; release dependency pins are updated
+after publication.
+
 ## Run locally
 
 Use the Node and pnpm versions declared at the repository root:

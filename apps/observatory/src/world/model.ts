@@ -35,6 +35,7 @@ export function indexWorld(doc: Row, name: string, connected = false) {
         String(i + 1);
       const primary: Record<string, unknown> = {
         actors: row.actor_id,
+        ground_items: row.entity_id,
         entities: row.entity_id,
         actor_spatial_locations: row.entity_id,
         place_graphs: row.place_graph_id,

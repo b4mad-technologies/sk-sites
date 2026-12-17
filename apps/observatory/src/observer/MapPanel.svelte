@@ -24,13 +24,13 @@
   {#if notice?.kind === 'failed' || notice?.kind === 'blocked'}
     {notice.text}
   {:else if !pins.length}
-    No visible actor positions match the received places.
+    No visible actor or ground item positions match the received places.
   {:else if mapped === undefined}
-    Locating {pins.length} visible actor positions…
+    Locating {pins.length} visible positions…
   {:else}
-    {mapped} of {frame.actors.length} visible actors have mapped positions.
+    {mapped} of {pins.length} visible actors and ground stacks have mapped positions.
   {/if}
-  Actors without a mapped position remain in Records.
+  Records without a mapped position remain in Records.
 </p>
 <div class="observer-map-mount">
   <MapCanvas gatewayOrigin={origin} {slug} publicMap token="" mode="full" satellite={false}
