@@ -31,10 +31,10 @@ placements referencing received places get pins. No position or definition
 outside the server frame is fetched or inferred. A reader change or disconnect
 clears these records together with the rest of the frame.
 
-The server ground-item minor release, Ops policy support and SDK item identity
-and relation support must be released before enabling this in a deployed build.
-Candidate verification uses a local SDK build; release dependency pins are updated
-after publication.
+Server 4.5.0 is released. This draft pins the published SDK 0.8.0 and bindings
+4.5.0 and passes viewer tests through the generic record fallback. It still waits
+for the SDK ground-item identity/relation release (#368) and Ops 0.12.0 reader
+policy support (#85) before deployment. Update the SDK pins again after publication.
 
 ## Run locally
 
@@ -158,7 +158,7 @@ existing tests and separate recorded pages; the observer does not import them.
 
 `src/world/connection.ts` exports `createWorldConnection`, `WorldConnection`,
 `ConnectionState`, `WorldFrame`, `SourceCoverage`, `ActorReference`, and
-`PlaceReference`. It uses the pinned world-client 0.7.6 and bindings 4.3.0.
+`PlaceReference`. It uses the pinned world-client 0.8.0 and bindings 4.5.0.
 Construction is idle; the host supplies an explicitly approved target and
 calls `connect()` after visitor intent. `observerTarget` in `coverage.ts`
 validates the existing build configuration. The controller does not discover
