@@ -30,7 +30,9 @@ Set `VITE_OBSERVER_PUBLIC_READERS=1`, `VITE_OBSERVER_URL` (HTTPS origin or
 a development HTTP loopback origin) and `VITE_OBSERVER_DB` (database name or
 64-character lowercase hexadecimal database identity). Use the identity
 when the viewer must keep pointing to the same database after a rename.
-The SDK discovers the public views on page load. One opens automatically.
+For an identity, set an optional public display name with `VITE_OBSERVER_LABEL`.
+Expand World in the header to inspect the full identity. The name changes
+only the heading. The SDK discovers the public views on page load. One opens automatically.
 For several, select a view by name and ID. A successful empty catalogue
 is a closed world. No error falls back to a game connection.
 

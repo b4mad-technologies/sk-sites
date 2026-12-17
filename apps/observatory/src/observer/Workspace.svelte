@@ -18,6 +18,10 @@
     onConnect: () => void;
     onReader?: (id: string) => void; onDisconnect: () => void; onReconnect: () => void;
   } = $props();
+  const pinned = $derived(targetName && /^[a-f0-9]{64}$/.test(targetName) ? targetName : undefined);
+  const title = $derived(pinned
+    ? import.meta.env.VITE_OBSERVER_LABEL?.trim() || pinned.slice(0, 6) + '…' + pinned.slice(-4)
+    : observation?.name || targetName || 'World observer');
   let section = $state('overview');
   let query = $state('');
   let selection = $state<string>();
@@ -90,12 +94,14 @@
   <a class="observer-skip" href="#workspace">Skip to workspace</a>
   <header class="observer-header">
     <a class="observer-brand" href="/" aria-label="Observatory home"><span aria-hidden="true">✧</span><div>Spellkave<small>Observatory</small></div></a>
-    {#if targetName}<div class="observer-world"><span class="observer-label">World</span><strong>{targetName}</strong></div>{/if}
+    {#if pinned}
+      <details class="observer-world"><summary><span class="observer-label">World</span><strong>{title}</strong></summary><code>{pinned}</code></details>
+    {:else if targetName}<div class="observer-world"><span class="observer-label">World</span><strong>{targetName}</strong></div>{/if}
     {#if observation}<div class="observer-source"><span class="observer-dot"></span>Connected</div>{/if}
   </header>
   {#if !observation}
     <main id="workspace" class="observer-entry" aria-live="polite">
-      <p class="observer-label">{targetName ?? 'Observatory'}</p>
+      <p class="observer-label">{targetName ? title : 'Observatory'}</p>
       {#if !targetName}
         <h1>No world configured</h1>
         <p>This Observatory needs a world address and database name.</p>
@@ -112,7 +118,7 @@
         <button onclick={onDisconnect}>Cancel</button>
       {:else if connectionState.status === 'disconnected'}
         <h1>Disconnected</h1>
-        <button onclick={onConnect}>Connect to {targetName}</button>
+        <button onclick={onConnect}>Connect to {title}</button>
       {:else}
         <h1>{connectionState.status === 'closed' ? 'No public views available' : 'World data is unavailable'}</h1>
         <p>{connectionState.status === 'closed' ? 'This world has no published views.' : 'The connection to this world could not be established or was interrupted.'}</p>
@@ -140,7 +146,7 @@
     </aside>
     <main class="observer-main">
       <label class="observer-search"><span aria-hidden="true">⌕</span><input type="search" aria-label="Search the source" placeholder="Search names, descriptions, tags and fields…" bind:value={query} oninput={() => page = 0}/><span class="observer-search-scope">{section === 'overview' ? 'All entries' : words(section)}</span></label>
-      <div class="observer-heading"><p class="observer-label">{observation?.name ?? 'World observer'} / {words(section)}</p><h1>{section === 'overview' ? observation.name : words(section)}</h1></div>
+      <div class="observer-heading"><p class="observer-label">{title} / {words(section)}</p><h1>{section === 'overview' ? title : words(section)}</h1></div>
       {#if reader && observation}
         <div class="observer-public-scope">
           <span class="observer-label">Public view · {reader.id}</span>

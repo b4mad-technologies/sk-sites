@@ -134,3 +134,13 @@
 .observer-entry button { display:block; width:100%; padding:16px; margin-top:12px; border:1px solid var(--observer-line); }
 .observer-entry button:hover,.observer-entry button:focus-visible { border-color:var(--primary); }
 .observer-entry small { margin-top:4px; }
+
+.observer-heading, .observer-world code { overflow-wrap:anywhere; }
+.observer-world summary { cursor:pointer; }
+.observer-world summary .observer-label { display:inline; }
+.observer-world summary strong { display:block; }
+.observer-world code { display:block; font-size:11px; user-select:all; }
+@media(max-width:600px) {
+  .observer-header>details.observer-world { padding-left:10px; }
+  .observer-header>details.observer-world[open] { max-width:100%; }
+}
