@@ -11,6 +11,26 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-18 One sign-in per environment
+
+How many times should you have to sign in to look after a world and then
+play in it? In our test environment, one approval was enough. The command
+line asks for separate access to each service. The management service rejected
+a token issued for play. Switching environments requires a new sign-in.
+
+In the new CLI, `sk world list --hosted` shows the hosted worlds you can
+see. Use `sk world show <name>` to check which world you’re about to
+change. An administrator can set its owner and choose who can read it.
+
+A program can have its own identity, too. AI agents helped test
+`sk machine create`, adding a second sign-in secret and removing a test
+application. Trying to retire the first secret straight away failed.
+The replacement must be at least a day old and have been used.
+
+**This was a rehearsal.** We still need to install the service in
+production, try each remaining role from player to publisher, and check
+that a program can enter a world once someone grants it access.
+
 ## 2026-12-17 Food on the map
 
 You can now see food around the Cell in the
