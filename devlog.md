@@ -20,11 +20,15 @@ a token issued for play. Switching environments requires a new sign-in.
 
 In the new CLI, `sk world list --hosted` shows the hosted worlds you can
 see. Use `sk world show <name>` to check which world you’re about to
-change. An administrator can set its owner and choose who can read it.
+change. An administrator can set its owner. Choosing who can read a world
+is built but not yet tried on a live world. In the rehearsal, a developer
+created a world, withdrew it and brought one back, and the service refused
+to delete a world before the seven-day wait had passed.
 
 A program can have its own identity, too. AI agents helped test
 `sk machine create`, adding a second sign-in secret and removing a test
-application. Trying to retire the first secret straight away failed.
+application. We have not yet checked that a removed application's secret
+stops working. Trying to retire the first secret straight away failed.
 The replacement must be at least a day old and have been used.
 
 **This was a rehearsal.** We still need to install the service in
