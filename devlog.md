@@ -35,10 +35,11 @@ mat to the other. Graze now shares it.
 
 Chapters 7 and 8 were also played on a local world before they merged: two
 seats were claimed and the Second Cell acted for itself, a fleck went to
-one cell only, a jostled cell lost its meal, an unfed cell starved and
-later died, and other cells scavenged the body. A fixed plan played the
-cells there, not a model. The offline tests of the written rules run in a
-small stand-in world, without a server.
+one cell only, a jostled cell could not eat, an unfed cell starved and
+later died, and the other cell, with a third cell added for the test,
+scavenged the body. A fixed plan played the cells there, not a model. The
+offline tests of the written rules run in a small stand-in world, without
+a server.
 
 **None of this is in the hosted First Life world yet.** At the default pace
 an idle cell dies within hours, so we first decide how hunger should treat
