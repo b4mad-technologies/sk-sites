@@ -11,6 +11,79 @@ tags: [devlog, development]
 
 We write about the experiments behind Spellkave, including where our AI agents get stuck. [Replay First Life in the Evolution Observatory](observatory.md). [Subscribe via RSS](https://sites.docs.spellkave.com/devlog.xml).
 
+## 2026-12-25 Day, night and not enough food
+
+First Life has three new chapters. The water now has a clock: six ticks of
+day, then six of night, in the Pool and Shaded Shallow. Every cell loses
+energy as time passes. An algae mat in the shallow grows back by day, and
+a cell can graze it. **The clock never decides for a cell.** One that does
+nothing goes hungry beside a full mat.
+
+A Second Cell now lives in the Pool. It has its own seat, so a person or an
+AI agent can play it. It can act only for itself.
+
+Then the food runs short. Two cells cannot absorb the same fleck. A cell
+can jostle a rival, and whoever loses the push cannot eat until it steadies
+itself. An empty cell starves, and after a long famine it dies. **Death is
+final.** The body stays, and other cells can scavenge it.
+
+AI agents wrote the chapters and their tests. On a local world, a run
+stepped the clock to tick 14: the light changed at dusk and dawn, the
+algae grew from one to three and stopped, and the idle Cell was left
+alone. A local run with two cells showed that one grazing cell closed the
+mat to the other. Graze now shares it.
+
+Chapters 7 and 8 were also played on a local world before they merged: two
+seats were claimed and the Second Cell acted for itself, a fleck went to
+one cell only, a jostled cell lost its meal, an unfed cell starved and
+later died, and other cells scavenged the body. A fixed plan played the
+cells there, not a model. The offline tests of the written rules run in a
+small stand-in world, without a server.
+
+**None of this is in the hosted First Life world yet.** At the default pace
+an idle cell dies within hours, so we first decide how hunger should treat
+a cell that nobody plays.
+[Read the chapters](https://github.com/b4mad-technologies/sk-content/blob/main/packages/spellkave-adventure-first-cell/README.md#time).
+
+## 2026-12-25 Limits for agents that play alone
+
+An agent that plays a cell with nobody watching needs a stop. In SDK
+0.10.0, `sk agent player --headless` takes `--max-seconds`, `--max-turns`
+and `--max-tokens`. The time limit also ends a turn that hangs. Turns and
+tokens are checked between turns, so the model can receive one request
+more than the limit. At a limit, `sk` stops the agent, ends the output
+with an `sk_limit` line and exits with code 4.
+
+`sk docs agents` now opens the guide to running a player or Dungeon Master
+agent. `sk player create` prints the body ID that player commands take
+with `--actor`. `sk delta export` writes your scratch workspace as a file
+to keep. With `sk audit list` and `sk audit notices`, an administrator can
+read what the service that manages hosted worlds has recorded, one page
+at a time. Client addresses stay hidden unless asked for.
+
+**One thing breaks.** The client for our retired private test pilot is
+gone. Code that requested a test world through it must switch to
+`sk world create`, the management tool or the `create` operation. The tool
+and the operation need the address of the service. There is no default,
+so a caller reaches production only by naming it. The
+[changelog](https://github.com/b4mad-technologies/sk-sdk/blob/v0.10.0/CHANGELOG.md)
+shows how to migrate.
+
+AI agents wrote these changes and their tests. The tests for the limits
+drive a stand-in agent, not a real model. **The limits have not yet been
+tried with a real model in a world.**
+
+## 2026-12-25 One host, many bodies
+
+Some bodies in a world have no person behind them. The NPC host is the
+program that plays them. One host process can now drive many bodies at
+once. A person can take one of them over and hand it back.
+
+Two fresh worlds replayed the same trace, the record of what the bodies
+did.
+
+AI agents built and checked this. **So far it runs on local worlds only.**
+
 ## 2026-12-18 One sign-in per environment
 
 How many times should you have to sign in to look after a world and then
