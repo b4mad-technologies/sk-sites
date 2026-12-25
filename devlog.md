@@ -31,14 +31,18 @@ AI agents wrote the chapters and their tests. On a local world, a run
 stepped the clock to tick 14: the light changed at dusk and dawn, the
 algae grew from one to three and stopped, and the idle Cell was left
 alone. A local run with two cells showed that one grazing cell closed the
-mat to the other. Graze now shares it. The Second Cell, starvation, death
-and scavenging are checked by offline tests of the written rules in a
-small stand-in world, without a server. There a fixed plan plays the
-Second Cell, not a model.
+mat to the other. Graze now shares it.
+
+Chapters 7 and 8 were also played on a local world before they merged: two
+seats were claimed and the Second Cell acted for itself, a fleck went to
+one cell only, a jostled cell lost its meal, an unfed cell starved and
+later died, and other cells scavenged the body. A fixed plan played the
+cells there, not a model. The offline tests of the written rules run in a
+small stand-in world, without a server.
 
 **None of this is in the hosted First Life world yet.** At the default pace
-an idle cell dies within hours, so the players of a lasting world must
-agree first.
+an idle cell dies within hours, so we first decide how hunger should treat
+a cell that nobody plays.
 [Read the chapters](https://github.com/b4mad-technologies/sk-content/blob/main/packages/spellkave-adventure-first-cell/README.md#time).
 
 ## 2026-12-25 Limits for agents that play alone
